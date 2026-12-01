@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" fill="none" role="img" aria-label="OPOYON mark">
+  <path d="M 9 2 L 22 2 L 30 10 L 30 23 A 7 7 0 0 1 23 30 L 9 30 A 7 7 0 0 1 2 23 L 2 9 A 7 7 0 0 1 9 2 Z"
+        stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>
+  <rect x="12" y="12" width="8" height="8" rx="1.5" fill="currentColor"/>
+</svg>

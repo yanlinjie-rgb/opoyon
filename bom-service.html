@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BOM Sourcing Service — One BOM In, One Quote Out | OPOYON</title>
+<meta name="description" content="Send your bill of materials and get one line-by-line quote within 24 hours: matched, cross-referenced, kitted by reference designator and shipped worldwide.">
+<meta name="theme-color" content="#0a1626">
+<link rel="canonical" href="https://opoyon-tech.com/bom-service.html">
+<meta property="og:site_name" content="OPOYON Electronics">
+<meta property="og:type" content="website">
+<meta property="og:title" content="BOM Sourcing Service — One BOM In, One Quote Out | OPOYON">
+<meta property="og:description" content="Send your bill of materials and get one line-by-line quote within 24 hours: matched, cross-referenced, kitted by reference designator and shipped worldwide.">
+<meta property="og:url" content="https://opoyon-tech.com/bom-service.html">
+<meta property="og:image" content="https://opoyon-tech.com/assets/img/og-cover.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="BOM Sourcing Service — One BOM In, One Quote Out | OPOYON">
+<meta name="twitter:description" content="Send your bill of materials and get one line-by-line quote within 24 hours: matched, cross-referenced, kitted by reference designator and shipped worldwide.">
+<meta name="twitter:image" content="https://opoyon-tech.com/assets/img/og-cover.png">
+<link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="assets/img/favicon.ico" sizes="any">
+<link rel="apple-touch-icon" href="assets/img/icon-192.png">
+<link rel="manifest" href="manifest.json">
+<link rel="preload" href="assets/fonts/inter-latin-var.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/css/style.css">
+<script>document.documentElement.classList.add("js");</script>
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@type": "FAQPage",
+ "mainEntity": [
+  {
+   "@type": "Question",
+   "name": "What file formats do you accept?",
+   "acceptedAnswer": {
+    "@type": "Answer",
+    "text": "Excel (.xls / .xlsx), CSV, PDF, ERP exports and clear photos of a printed sheet. Reference designators and quantities help us kit correctly, but a plain part-number list is enough to start."
+   }
+  },
+  {
+   "@type": "Question",
+   "name": "How fast is a quote, really?",
+   "acceptedAnswer": {
+    "@type": "Answer",
+    "text": "BOMs up to roughly 200 lines are quoted within 24 working hours. Longer lists come back in batches, with the first batch — usually the long-lead and critical lines — inside the same window."
+   }
+  },
+  {
+   "@type": "Question",
+   "name": "Can you supply only part of my BOM?",
+   "acceptedAnswer": {
+    "@type": "Answer",
+    "text": "Yes, and we say so clearly. Every quote marks each line as quoted, alternate offered, or not available. We would rather hand you a partial answer with honest gaps than a complete-looking sheet you cannot build from."
+   }
+  },
+  {
+   "@type": "Question",
+   "name": "Is there a minimum order quantity?",
+   "acceptedAnswer": {
+    "@type": "Answer",
+    "text": "No minimum on stock lines — a single reel or a hundred pieces is fine. On non-stock parts the manufacturer's MOQ applies, and it is always stated on the quote before you commit."
+   }
+  },
+  {
+   "@type": "Question",
+   "name": "How do you handle obsolete and end-of-life parts?",
+   "acceptedAnswer": {
+    "@type": "Answer",
+    "text": "We check remaining inventory, equivalent grades from the same manufacturer, and pin-compatible second sources. Each option is presented with the datasheet difference that matters, so your engineer can accept or reject it on fact rather than on our word."
+   }
+  },
+  {
+   "@type": "Question",
+   "name": "What happens if a part arrives wrong or damaged?",
+   "acceptedAnswer": {
+    "@type": "Answer",
+    "text": "Report it within 7 days with photos of the reel, label and packaging. If the fault is ours we replace or refund, and we cover return freight. Suspect material is quarantined on arrival and never resold."
+   }
+  },
+  {
+   "@type": "Question",
+   "name": "Do you ship to my country?",
+   "acceptedAnswer": {
+    "@type": "Answer",
+    "text": "We ship to more than 20 countries via DHL, FedEx and UPS, with DDP available so duties and taxes are prepaid. If we have not shipped to yours yet, we will quote it rather than decline it. For consolidated or oversized shipments we work with your nominated forwarder."
+   }
+  }
+ ]
+}
+</script>
+</head>
+<body class="subpage">
+
+<header class="site-header">
+  <div class="container header-inner">
+    <a class="logo" href="index.html" aria-label="OPOYON — home">
+      <svg class="logo-mark" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+        <path d="M 9 2 L 22 2 L 30 10 L 30 23 A 7 7 0 0 1 23 30 L 9 30 A 7 7 0 0 1 2 23 L 2 9 A 7 7 0 0 1 9 2 Z" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>
+        <rect x="12" y="12" width="8" height="8" rx="1.5" fill="currentColor"/>
+      </svg>
+      <span class="logo-word"><svg class="logo-type" viewBox="0 0 604 100" fill="none" aria-hidden="true"><g stroke="currentColor" stroke-width="17" stroke-linecap="round" stroke-linejoin="round"><circle cx="50" cy="50" r="42"/><path d="M128 92V8h32a22 22 0 0 1 0 44h-32"/><circle cx="260" cy="50" r="42"/><path d="M338 8l24 36 24-36M362 44v48"/><circle cx="464" cy="50" r="42"/><path d="M542 92V8l54 84V8"/></g></svg><span>ELECTRONICS</span></span>
+    </a>
+    <nav class="nav" aria-label="Primary">
+      <a class="nav-link" href="index.html">Home</a>
+      <div class="nav-drop">
+        <a class="nav-link nav-link--drop" href="products.html">Products
+          <svg viewBox="0 0 12 12" fill="none" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </a>
+        <div class="nav-drop-panel">
+          <div class="nav-drop-grid">
+        <a href="categories.html#sensors-transducers">Sensors & transducers<span>35</span></a>
+        <a href="categories.html#connectors-interconnects">Connectors & interconnects<span>34</span></a>
+        <a href="categories.html#cables-wires-management">Cable & wire management<span>19</span></a>
+        <a href="categories.html#cable-assemblies">Cable assemblies<span>18</span></a>
+        <a href="categories.html#circuit-protection">Circuit protection<span>18</span></a>
+        <a href="categories.html#optoelectronics">Optoelectronics<span>18</span></a>
+        <a href="categories.html#switches">Switches<span>18</span></a>
+        <a href="categories.html#ics">Integrated circuits (ICs)<span>15</span></a>
+        <a href="categories.html#capacitors">Capacitors<span>13</span></a>
+        <a href="categories.html#filters">Filters<span>12</span></a>
+        <a href="categories.html#relays">Relays<span>11</span></a>
+        <a href="categories.html#transformers">Transformers<span>8</span></a>
+        <a href="categories.html#crystals-and-oscillators">Crystals & oscillators<span>7</span></a>
+        <a href="categories.html#power-supplies">Power supplies<span>7</span></a>
+        <a href="categories.html#potentiometers-variable-resistors">Potentiometers & variable resistors<span>7</span></a>
+        <a href="categories.html#audio-products">Audio products<span>6</span></a>
+        <a href="categories.html#resistors">Resistors<span>5</span></a>
+        <a href="categories.html#inductors-coils-chokes">Inductors, coils & chokes<span>5</span></a>
+        <a href="categories.html#fans-thermal-management">Fans & thermal management<span>5</span></a>
+        <a href="categories.html#discrete-semiconductors">Discrete semiconductors<span>4</span></a>
+        <a href="categories.html#cables-wires">Cables & wires<span>4</span></a>
+        <a href="categories.html#memory-cards-modules">Memory cards & modules<span>4</span></a>
+        <a href="categories.html#isolators">Isolators<span>4</span></a>
+        <a href="categories.html#magnetics-transformer-inductor-components">Magnetics for transformers & inductors<span>3</span></a>
+        <a href="categories.html#uncategorized">Other components<span>1</span></a>
+          </div>
+          <div class="nav-drop-sub">
+            <a href="product-groups.html">Product groups</a>
+            <a href="partnered-brands.html">Partnered brands</a>
+            <a class="is-primary" href="categories.html">All 281 categories</a>
+          </div>
+        </div>
+      </div>
+      <a class="nav-link" href="manufacturers.html">Manufacturers</a>
+      <a class="nav-link is-active" href="bom-service.html">BOM Sourcing</a>
+      <a class="nav-link" href="blog.html">Insights</a>
+      <a class="nav-link" href="about.html">About</a>
+      <a class="nav-link" href="contact.html">Contact</a>
+    </nav>
+    <div class="header-actions">
+      <a class="header-tel" href="mailto:sylvan@opoyon-tech.com">
+        <svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><rect x="1.5" y="3" width="13" height="10" rx="1.8" stroke="currentColor" stroke-width="1.3"/><path d="m2.2 4.2 5.8 4.3 5.8-4.3" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>
+        sylvan@opoyon-tech.com
+      </a>
+      <a class="btn btn--primary btn--sm" href="contact.html">Send RFQ
+        <svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M2.5 8h11M9.5 4l4 4-4 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </a>
+      <button class="nav-toggle" type="button" aria-label="Toggle menu" aria-expanded="false"><span></span></button>
+    </div>
+  </div>
+</header>
+
+<main>
+
+<section class="page-hero">
+  <div class="container">
+    <div class="page-hero-inner">
+      <nav class="breadcrumb" aria-label="Breadcrumb">
+        <a href="index.html">Home</a>
+        <svg viewBox="0 0 12 12" fill="none" aria-hidden="true"><path d="M4 2.5 7.5 6 4 9.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <span>BOM sourcing</span>
+      </nav>
+      <h1>One BOM in.<br>One quote out.</h1>
+      <p>Stop chasing eleven suppliers for one build. Send the file your engineer already has — we return a single line-by-line quote covering everything we can fill, with the lines we cannot fill clearly marked.</p>
+      <div class="page-hero-meta">
+        <div><strong>24 h</strong><span>Typical quote turnaround</span></div>
+        <div><strong>200</strong><span>Lines handled per batch</span></div>
+        <div><strong>0</strong><span>Accounts needed to start</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ======================= THE PROBLEM ======================= -->
+<section class="section">
+  <div class="container">
+    <div class="split">
+      <div class="reveal">
+        <p class="eyebrow">Why the service exists</p>
+        <h2 style="font-size:clamp(26px,3.2vw,40px)">A BOM is not a shopping list. It is a deadline.</h2>
+        <p style="margin-top:18px;font-size:16.5px;line-height:1.72;color:var(--muted)">
+          Procurement time is rarely lost on the expensive parts. It is lost on the twenty
+          cheap ones — the connector with a 14-week lead time, the capacitor on allocation,
+          the regulator that went EOL two revisions ago.
+        </p>
+        <p style="margin-top:16px;font-size:16.5px;line-height:1.72;color:var(--muted)">
+          BOM sourcing puts all of them in front of one team that reads the whole list at
+          once. You get a single answer, a single shipment and a single point of contact
+          when something moves.
+        </p>
+        <div class="metric-row metric-row--3" style="margin-top:38px">
+          <div class="metric"><b>1</b><span>Contact for every line</span></div>
+          <div class="metric"><b>1</b><span>Invoice and packing list</span></div>
+          <div class="metric"><b>1</b><span>Shipment, not eleven</span></div>
+        </div>
+      </div>
+
+      <div class="reveal" style="--d:120ms">
+        <div class="form-card" style="box-shadow:var(--shadow)">
+          <p class="eyebrow eyebrow--plain" style="margin-bottom:14px">Sample return sheet</p>
+          <div class="table-wrap" style="border:0">
+            <table class="data" style="min-width:auto">
+              <thead>
+                <tr><th scope="col">MPN</th><th scope="col">Qty</th><th scope="col">Lead time</th><th scope="col">Status</th></tr>
+              </thead>
+              <tbody>
+                <tr><td>STM32F103C8T6</td><td>5,000</td><td>In stock</td><td><strong>Quoted</strong></td></tr>
+                <tr><td>GRM188R71H104KA93D</td><td>50,000</td><td>In stock</td><td><strong>Quoted</strong></td></tr>
+                <tr><td>USB4085-GF-A</td><td>5,000</td><td>4 weeks</td><td><strong>Quoted</strong></td></tr>
+                <tr><td>TPS5430DDAR</td><td>5,000</td><td>In stock</td><td><strong>Quoted</strong></td></tr>
+                <tr><td>LM317T (EOL)</td><td>2,000</td><td>—</td><td>Alternate offered</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p style="margin-top:16px;font-size:12px;color:var(--muted-2);line-height:1.6">
+            Illustrative only. Every line on your quote carries unit price, MOQ, lead time and a note when something differs from your request.
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ======================= PROCESS ======================= -->
+<section class="section section--ink">
+  <div class="container">
+    <div class="section-head">
+      <p class="eyebrow eyebrow--light">The process</p>
+      <h2>From file to freight in five steps.</h2>
+      <p>No portal to learn, no upload limit, no account to create. Email works.</p>
+    </div>
+
+    <div class="flow flow--5 reveal">
+      <div class="flow-item">
+        <div class="flow-num">STEP 01</div>
+        <h3>Send the file</h3>
+        <p>Excel, CSV, PDF, ERP export or a clear photo. Email it, or attach it in the RFQ form.</p>
+      </div>
+      <div class="flow-item">
+        <div class="flow-num">STEP 02</div>
+        <h3>Line review</h3>
+        <p>We normalise the list: part numbers cleaned, missing quantities queried, duplicates removed.</p>
+      </div>
+      <div class="flow-item">
+        <div class="flow-num">STEP 03</div>
+        <h3>Source &amp; verify</h3>
+        <p>Stock check, channel check, cross-reference for EOL lines, datasheet comparison on alternates.</p>
+      </div>
+      <div class="flow-item">
+        <div class="flow-num">STEP 04</div>
+        <h3>Quote</h3>
+        <p>One sheet back within 24 hours: price, MOQ, lead time, alternate options and honest notes.</p>
+      </div>
+      <div class="flow-item">
+        <div class="flow-num">STEP 05</div>
+        <h3>Kit &amp; ship</h3>
+        <p>Approved lines are picked, bagged by designator, inspected, photographed and dispatched.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ======================= WHAT TO SEND ======================= -->
+<section class="section section--mist">
+  <div class="container">
+    <div class="section-head section--center">
+      <p class="eyebrow">What to include</p>
+      <h2>The more you send, the better the quote.</h2>
+      <p>A part number alone gets you a price. A part number with quantity, target price and deadline gets you a decision.</p>
+    </div>
+
+    <div class="feature-grid reveal">
+      <div class="feature">
+        <div class="feature-icon">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M7 3.4h7.6L19 7.8v12.8H7V3.4Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M14.4 3.6v4.4H19" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>
+        </div>
+        <h3>Accepted formats</h3>
+        <p>.xlsx, .xls, .csv, .pdf, ERP exports (SAP, Oracle, Kingdee), or a readable photo. Password-protected files are fine — send the password separately.</p>
+      </div>
+      <div class="feature">
+        <div class="feature-icon">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><circle cx="18.6" cy="18" r="2" stroke="currentColor" stroke-width="1.5"/></svg>
+        </div>
+        <h3>Essential columns</h3>
+        <p>Manufacturer part number, quantity per board, build quantity, and the reference designators if you have them. Everything else is optional.</p>
+      </div>
+      <div class="feature">
+        <div class="feature-icon">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="8.6" stroke="currentColor" stroke-width="1.5"/><path d="M12 7.6v4.6l3 1.8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+        </div>
+        <h3>Useful extras</h3>
+        <p>Target price, acceptable alternates, required date, destination country and incoterm. One line of context often saves a round of emails.</p>
+      </div>
+    </div>
+
+    <p style="margin-top:26px;font-size:13px;color:var(--muted)">
+      Prefer email? Send to <a href="mailto:sylvan@opoyon-tech.com" style="color:var(--teal-800);font-weight:600">sylvan@opoyon-tech.com</a> with the subject “BOM — company name”. We acknowledge every BOM within one working day.
+    </p>
+  </div>
+</section>
+
+<!-- ======================= TERMS ======================= -->
+<section class="section">
+  <div class="container">
+    <div class="section-head section-head--split">
+      <div>
+        <p class="eyebrow">Terms at a glance</p>
+        <h2>How we trade.</h2>
+      </div>
+      <p class="lead">Straightforward terms, stated up front. Anything unusual gets agreed in writing before the order is placed.</p>
+    </div>
+
+    <!-- EDIT: confirm these commercial terms before publishing. -->
+    <div class="chip-grid chip-grid--2">
+      <div class="contact-card reveal">
+        <h4>Payment</h4>
+        <p><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="2.6" y="5.4" width="18.8" height="13.2" rx="2.4" stroke="currentColor" stroke-width="1.5"/><path d="M2.6 10h18.8" stroke="currentColor" stroke-width="1.5"/></svg>
+          <span>T/T in advance<small>PayPal and Western Union for small orders and samples</small></span>
+        </p>
+        <p><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 7h16v10H4z" stroke="currentColor" stroke-width="1.5"/><path d="M8 12h8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+          <span>Net terms on history<small>Available after an established trading record</small></span>
+        </p>
+      </div>
+      <div class="contact-card reveal" style="--d:80ms">
+        <h4>Quantity &amp; samples</h4>
+        <p><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3.4 20 7.6v8.8L12 20.6 4 16.4V7.6l8-4.2Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M4 7.8 12 12l8-4.2M12 12v8.6" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>
+          <span>No minimum on stock lines<small>Manufacturer MOQs apply on non-stock parts — always stated on the quote</small></span>
+        </p>
+        <p><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 3.4h8.4L19 7.8v12.8H6V3.4Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="m9.4 13.4 1.8 1.8 3.4-3.6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <span>Engineering samples<small>A handful of pieces for evaluation, quoted at cost plus freight</small></span>
+        </p>
+      </div>
+      <div class="contact-card reveal" style="--d:160ms">
+        <h4>Shipping</h4>
+        <p><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M3 7h10v9H3zM13 10h4l4 3.4V16h-8" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><circle cx="6.6" cy="17.6" r="1.6" stroke="currentColor" stroke-width="1.5"/><circle cx="17" cy="17.6" r="1.6" stroke="currentColor" stroke-width="1.5"/></svg>
+          <span>DHL · FedEx · UPS<small>Express by default; freight forwarders and consolidation on request</small></span>
+        </p>
+        <p><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="8.6" stroke="currentColor" stroke-width="1.5"/><path d="M3.6 12h16.8M12 3.6c3.6 3.9 3.6 12 0 16.8-3.6-4.8-3.6-12.9 0-16.8Z" stroke="currentColor" stroke-width="1.5"/></svg>
+          <span>Worldwide, DDP available<small>Duties and taxes can be prepaid so nothing stalls at customs</small></span>
+        </p>
+      </div>
+      <div class="contact-card contact-card--ink reveal" style="--d:240ms">
+        <h4>Quality &amp; returns</h4>
+        <p><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 2.8 19.2 6v6c0 4.4-3.1 7.5-7.2 9-4.1-1.5-7.2-4.6-7.2-9V6L12 2.8Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="m8.8 11.7 2.3 2.3 4.3-4.4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <span>Inspected before dispatch<small>Marking, packaging and electrical check on every lot</small></span>
+        </p>
+        <p><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 9h11.6a4.4 4.4 0 1 1 0 8.8H9" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M7.4 5.6 4 9l3.4 3.4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <span>Replace or refund<small>Report a discrepancy within 7 days with photos; return freight covered when the fault is ours</small></span>
+        </p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ======================= FAQ ======================= -->
+<section class="section section--mist" id="faq">
+  <div class="container">
+    <div class="section-head">
+      <p class="eyebrow">Questions</p>
+      <h2>Before you send the file.</h2>
+    </div>
+
+    <div class="faq reveal">
+      <details open>
+        <summary>What file formats do you accept?<span class="plus"></span></summary>
+        <div class="faq-body">Excel (.xls / .xlsx), CSV, PDF, ERP exports and clear photos of a printed sheet. Reference designators and quantities help us kit correctly, but a plain part-number list is enough to start.</div>
+      </details>
+      <details>
+        <summary>How fast is a quote, really?<span class="plus"></span></summary>
+        <div class="faq-body">BOMs up to roughly 200 lines are quoted within 24 working hours. Longer lists come back in batches, with the first batch — usually the long-lead and critical lines — inside the same window.</div>
+      </details>
+      <details>
+        <summary>Can you supply only part of my BOM?<span class="plus"></span></summary>
+        <div class="faq-body">Yes, and we say so clearly. Every quote marks each line as quoted, alternate offered, or not available. We would rather hand you a partial answer with honest gaps than a complete-looking sheet you cannot build from.</div>
+      </details>
+      <details>
+        <summary>Is there a minimum order quantity?<span class="plus"></span></summary>
+        <div class="faq-body">No minimum on stock lines — a single reel or a hundred pieces is fine. On non-stock parts the manufacturer's MOQ applies, and it is always stated on the quote before you commit.</div>
+      </details>
+      <details>
+        <summary>How do you handle obsolete and end-of-life parts?<span class="plus"></span></summary>
+        <div class="faq-body">We check remaining inventory, equivalent grades from the same manufacturer, and pin-compatible second sources. Each option is presented with the datasheet difference that matters, so your engineer can accept or reject it on fact rather than on our word.</div>
+      </details>
+      <details>
+        <summary>What happens if a part arrives wrong or damaged?<span class="plus"></span></summary>
+        <div class="faq-body">Report it within 7 days with photos of the reel, label and packaging. If the fault is ours we replace or refund, and we cover return freight. Suspect material is quarantined on arrival and never resold.</div>
+      </details>
+      <details>
+        <summary>Do you ship to my country?<span class="plus"></span></summary>
+        <div class="faq-body">We ship to more than 20 countries via DHL, FedEx and UPS, with DDP available so duties and taxes are prepaid. If we have not shipped to yours yet, we will quote it rather than decline it. For consolidated or oversized shipments we work with your nominated forwarder.</div>
+      </details>
+    </div>
+  </div>
+</section>
+
+<!-- ======================= CTA ======================= -->
+<section class="section section--tight">
+  <div class="container">
+    <div class="cta-band reveal">
+      <div>
+        <h2>Send the BOM.<br>We will do the rest.</h2>
+        <p>Attach the file in the RFQ form, or email it directly. Either way you get an acknowledgement the same working day and a quote within 24 hours.</p>
+      </div>
+      <div class="cta-actions">
+        <a class="btn btn--primary" href="contact.html">Upload your BOM
+          <svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M2.5 8h11M9.5 4l4 4-4 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </a>
+        <a class="btn btn--ghost" href="mailto:sylvan@opoyon-tech.com?subject=BOM%20request">Email instead</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-top">
+      <div class="footer-brand">
+        <a class="logo" href="index.html" aria-label="OPOYON — home">
+          <svg class="logo-mark" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+        <path d="M 9 2 L 22 2 L 30 10 L 30 23 A 7 7 0 0 1 23 30 L 9 30 A 7 7 0 0 1 2 23 L 2 9 A 7 7 0 0 1 9 2 Z" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>
+        <rect x="12" y="12" width="8" height="8" rx="1.5" fill="currentColor"/>
+      </svg>
+          <span class="logo-word"><svg class="logo-type" viewBox="0 0 604 100" fill="none" aria-hidden="true"><g stroke="currentColor" stroke-width="17" stroke-linecap="round" stroke-linejoin="round"><circle cx="50" cy="50" r="42"/><path d="M128 92V8h32a22 22 0 0 1 0 44h-32"/><circle cx="260" cy="50" r="42"/><path d="M338 8l24 36 24-36M362 44v48"/><circle cx="464" cy="50" r="42"/><path d="M542 92V8l54 84V8"/></g></svg><span>ELECTRONICS</span></span>
+        </a>
+        <p>Shenzhen Opoyon Electronics Co., Ltd. — a stocking distributor of active and passive components, supplying OEM, ODM and EMS teams with production and hard-to-find parts.</p>
+        <div class="footer-contact">
+          <a href="mailto:sylvan@opoyon-tech.com">
+            <svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><rect x="1.5" y="3" width="13" height="10" rx="1.8" stroke="currentColor" stroke-width="1.3"/><path d="m2.2 4.2 5.8 4.3 5.8-4.3" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>
+            sylvan@opoyon-tech.com
+          </a>
+          <a href="tel:+8618028788367">
+            <svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M5.2 2.4 6.9 5 5.6 6.5c.7 1.4 1.7 2.4 3.1 3.1l1.5-1.3 2.6 1.7c-.2 1.2-1.2 2-2.4 2C6.5 12 3.9 9.4 3.9 5.2c0-1.2.8-2.2 2-2.4" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/></svg>
+            +86 180 2878 8367
+          </a>
+          <a href="contact.html">
+            <svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M8 14.2s5-4.2 5-7.6a5 5 0 1 0-10 0c0 3.4 5 7.6 5 7.6Z" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/><circle cx="8" cy="6.4" r="1.7" stroke="currentColor" stroke-width="1.3"/></svg>
+            21st Floor, Phase II, Excellence Times Square,<br>Yitian Road, Futian District, Shenzhen,<br>Guangdong Province
+          </a>
+        </div>
+      </div>
+      <div class="footer-col">
+        <h4>Products</h4>
+        <ul>
+          <li><a href="products.html#semiconductors">Semiconductors &amp; ICs</a></li>
+          <li><a href="products.html#connectors">Connectors</a></li>
+          <li><a href="products.html#passives">Passive components</a></li>
+          <li><a href="bom-service.html">BOM sourcing &amp; kitting</a></li>
+          <li><a href="products.html#obsolete">Obsolete &amp; EOL parts</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>Company</h4>
+        <ul>
+          <li><a href="about.html">About OPOYON</a></li>
+          <li><a href="about.html#quality">Quality control</a></li>
+          <li><a href="about.html#customers">Customer base</a></li>
+          <li><a href="contact.html">Contact us</a></li>
+          <li><a href="contact.html">Request a quote</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>Resources</h4>
+        <ul>
+          <li><a href="blog.html">Insights &amp; guides</a></li>
+          <li><a href="bom-service.html#faq">Shipping &amp; delivery</a></li>
+          <li><a href="bom-service.html#faq">Payment terms</a></li>
+          <li><a href="bom-service.html#faq">Returns &amp; warranty</a></li>
+          <li><a href="bom-service.html#faq">BOM file formats</a></li>
+          <li><a href="contact.html">Sample requests</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>© <span data-year>2026</span> Shenzhen Opoyon Electronics Co., Ltd. All rights reserved. · <a href="policies.html">Privacy &amp; policies</a></span>
+      <div class="footer-pay">
+        <span>T/T</span><span>PayPal</span><span>Western Union</span><span>DHL</span><span>FedEx</span><span>UPS</span>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<script src="assets/js/main.js" defer></script>
+</body>
+</html>

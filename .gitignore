@@ -1,0 +1,15 @@
+# 构建脚本与源数据（不部署，占 5.7 MB）
+_build/
+
+# 产品页版式预览（noindex 临时页）
+product/demo/
+
+# 老站博客原始图：页面只引用 webp，这批 79 张 png/jpg 共 16.3 MB，不上传
+assets/img/blog/**/*.png
+assets/img/blog/**/*.jpg
+assets/img/blog/**/*.jpeg
+
+# 系统文件
+.DS_Store
+Thumbs.db
+desktop.ini
