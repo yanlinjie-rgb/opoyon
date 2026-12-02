@@ -1175,6 +1175,9 @@ body.nav-open .nav-toggle span::after { top: 0; transform: rotate(-45deg); }
   gap: 10px;
 }
 .spec {
+  display: block;
+  text-decoration: none;
+  color: inherit;
   padding: 16px 18px;
   border: 1px solid var(--line);
   border-radius: var(--radius-sm);
