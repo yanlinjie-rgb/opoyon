@@ -30,7 +30,9 @@
     [/^\/h-about-/, "/about.html"],
     [/^\/h-contact-/, "/contact.html"],
     [/^\/h-jz-/, "/"],
-    [/^\/h-sitemap-/, "/"]
+    [/^\/h-sitemap-/, "/"],
+    [/^\/pr\.jsp/, "/products.html"],
+    [/^\/Partnered-Brands-and-Products/, "/partnered-brands.html"]
   ];
   for (var i = 0; i < MAP.length; i++) {
     if (MAP[i][0].test(p)) { location.replace(MAP[i][1]); return; }
