@@ -136,12 +136,7 @@
           every later submission arrives as a formatted table.
           To use your own backend later, just change the action="" attribute.
         -->
-        <form action="https://formsubmit.co/sylvan@opoyon-tech.com" method="POST" data-rfq style="margin-top:26px">
-          <input type="hidden" name="_subject" value="New RFQ from opoyon-tech.com">
-          <input type="hidden" name="_template" value="table">
-          <input type="hidden" name="_captcha" value="false">
-          <input type="hidden" name="_next" value="https://www.opoyon-tech.com/thank-you.html">
-          <input type="hidden" name="_replyto" id="replyto" value="">
+        <form action="https://opoyon-api.603779789.workers.dev/api/leads" method="POST" data-rfq style="margin-top:26px">
           <input type="text" name="_honey" style="display:none" tabindex="-1" autocomplete="off" aria-hidden="true">
 
           <div class="form-grid">
@@ -218,20 +213,6 @@
             Your details are used only to answer this enquiry. We do not share them with third parties or add you to a mailing list.
           </p>
         </form>
-
-        <script>
-        /* FormSubmit 只认 _replyto / email 这个字段名来决定「回复给谁」。
-           页面上字段叫 Email（大小写不符合），所以提交前同步一份。 */
-        (function () {
-          var f = document.querySelector('form[data-rfq]');
-          if (!f) return;
-          f.addEventListener('submit', function () {
-            var e = document.getElementById('email');
-            var r = document.getElementById('replyto');
-            if (e && r) r.value = e.value;
-          });
-        })();
-        </script>
       </div>
 
       <!-- aside -->
@@ -391,5 +372,6 @@
 
 <script src="assets/js/main.js" defer></script>
 <script src="assets/js/upload.js" defer></script>
+<script src="assets/js/track.js" defer></script>
 </body>
 </html>
