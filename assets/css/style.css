@@ -876,6 +876,8 @@ body.nav-open .nav-toggle span::after { top: 0; transform: rotate(-45deg); }
   to { transform: translateX(-100%); }
 }
 .brand-name {
+  display: inline-block;
+  text-decoration: none;
   font-size: 15.5px;
   font-weight: 620;
   letter-spacing: 0.01em;
