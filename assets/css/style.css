@@ -1983,8 +1983,16 @@ table.data a:hover { text-decoration: underline; color: var(--ink); }
   line-height: 1.72;
   color: var(--ink);
 }
+/* KRN catalogue line tables: tighter cells so 8-10 parameter columns fit */
+table.data.krn { font-size: 13px; }
+table.data.krn thead th { padding: 12px 12px; letter-spacing: .04em; white-space: normal; vertical-align: bottom; }
+table.data.krn td { padding: 12px 12px; }
+table.data.krn td:first-child { font-size: 12.5px; }
+
 .pdp-related,
 .pdp-related li { list-style: none; padding: 0; margin: 0; }
+.article-body .pdp-related { list-style: none; padding: 0; }
+.article-body .pdp-related li { list-style: none; margin: 0; padding: 0; }
 .pdp-related {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
