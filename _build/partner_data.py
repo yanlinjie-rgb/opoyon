@@ -39,6 +39,7 @@ PARTNER_BRANDS = [
         "href": "https://www.opoyoconn.com",
         "link_label": "Visit website",
         "note": "Authorized brand",
+        "products_href": "opoyoconn/",
     },
     {
         "name": "KRODOSEN",

@@ -41,6 +41,7 @@
   /* ---- 1. read every column once ---- */
   var facets = [];
   for (var c = 1; c < heads.length - 1; c++) {           // skip part number + datasheet
+    if (heads[c].hasAttribute("data-nofacet")) continue; // free-text column: search only
     var vals = new Array(N), nums = new Array(N), counts = {}, nonEmpty = 0, numOk = 0;
     for (var r = 0; r < N; r++) {
       var td = rows[r].cells[c];
@@ -63,8 +64,6 @@
       sel: {}, min: null, max: null, list: [], picked: null
     });
   }
-  if (!facets.length) return;
-
   /* ---- 2. build the facet controls ---- */
   facets.forEach(function (f) {
     var box = makeEl("details", "kf-facet");

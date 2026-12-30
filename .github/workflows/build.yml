@@ -1,7 +1,7 @@
 name: Build and deploy site
 
 on:
-  # 每小时检查 KRN 目录是否有更新，有变化就重建并提交
+  # 每小时检查 KRN / OPOYOCONN 目录是否有更新，有变化就重建并提交
   schedule:
     - cron: "23 * * * *"
   # 后台 /api/publish 或手动触发
@@ -30,6 +30,13 @@ jobs:
         env:
           KRN_API_KEY: ${{ secrets.KRN_API_KEY }}
         run: python _build/sync_krn.py
+
+      # 拉取失败（API 挂了 / key 过期）时继续用上次的 opoyoconn_export.json 构建，不阻断发布
+      - name: Sync OPOYOCONN catalogue
+        continue-on-error: true
+        env:
+          OPOYOCONN_API_KEY: ${{ secrets.OPOYOCONN_API_KEY }}
+        run: python _build/sync_opoyoconn.py
 
       - name: Rebuild static site
         run: python _build/build.py

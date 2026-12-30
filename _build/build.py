@@ -1387,6 +1387,12 @@ def sitemap():
             urls.append(("/krn-semi/%s/%s.html" % (_k["cat"], _k["key"]), "0.6", "monthly"))
         for _p in KRN_PROD_LIST:
             urls.append((_p["_path"], "0.5", "monthly"))
+    if OPC:
+        urls.append(("/opoyoconn/", "0.8", "monthly"))
+        for _k in OPC_KIND_LIST:
+            urls.append(("/opoyoconn/%s/%s.html" % (_k["cat"], _k["key"]), "0.6", "monthly"))
+        for _p in OPC_PROD_LIST:
+            urls.append((_p["_path"], "0.5", "monthly"))
     out = ['<?xml version="1.0" encoding="UTF-8"?>',
            '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
     for path, pri, freq in urls:
@@ -1793,7 +1799,10 @@ def partnered_brands_page():
         links = []
         # 站内有产品目录的品牌（目前只有 KRN SEMI），卡片上先给目录入口
         if b.get("products_href"):
-            pcount = "{:,}".format(len(KRN_PROD_LIST)) if KRN else ""
+            if b["products_href"].startswith("krn-semi"):
+                pcount = "{:,}".format(len(KRN_PROD_LIST)) if KRN else ""
+            else:
+                pcount = "{:,}".format(len(OPC_PROD_LIST)) if OPC else ""
             links.append('<a class="pb-link" href="%s">Browse %s %s part numbers'
                          '<svg viewBox="0 0 14 14" fill="none" aria-hidden="true">'
                          '<path d="M2.5 7h9M8.5 3.5 12 7l-3.5 3.5" stroke="currentColor" '
@@ -2509,6 +2518,25 @@ def catalog_rows_block(rows, pref, name, show_category=False, heading=None):
     return '<h2>%s</h2><p>%s</p>%s' % (ttl, intro, block)
 
 
+def prune_pages(sub, known):
+    """删除目录下不再由数据生成的旧 .html（源数据里删掉的型号/下架的产品），防止残留孤立页。"""
+    base = os.path.join(ROOT, sub)
+    if not os.path.isdir(base):
+        return 0
+    removed = 0
+    for dirpath, dirnames, filenames in os.walk(base):
+        if os.path.basename(dirpath) == "img":
+            continue
+        for fn in filenames:
+            if not fn.endswith(".html"):
+                continue
+            rel = os.path.relpath(os.path.join(dirpath, fn), base).replace("\\", "/")
+            if rel not in known:
+                os.remove(os.path.join(dirpath, fn))
+                removed += 1
+    return removed
+
+
 def write(path, content):
     full = os.path.join(ROOT, path)
     os.makedirs(os.path.dirname(full), exist_ok=True)
@@ -2982,6 +3010,692 @@ def krn_product_page(p):
            aside=aside, cta=_cta("Request a quote", rfq, "../"))
 
 
+# ============================================================
+#  OPOYOCONN 产品目录
+#  数据源：https://www.opoyoconn.com/api/v1/export（X-API-Key；_build/sync_opoyoconn.py 定时刷新）
+#  页面：/opoyoconn/index.html 目录页、/opoyoconn/{cat}/{kind}.html 54 条产品线、
+#        /opoyoconn/{id}.html 1,704 个型号页
+#  规则：英文页只用英文名与英文字段名（name_en / fields[].name_en）；API 的繁体中文描述不展示，
+#        繁体参数值经 OPC_VALUE_EN 映射为英文，未命中保留原文；datasheet 全为 null → on request；
+#        不放 opoyoconn.com 产品页外链；询价走本站 contact.html?mpn=...
+# ============================================================
+
+_OPC_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "opoyoconn_export.json")
+OPC = None
+OPC_CATS = []
+OPC_KIND_LIST = []
+OPC_BY_KIND_PRODUCTS = {}
+OPC_BY_SUB_PRODUCTS = {}
+OPC_PROD_LIST = []
+OPC_SKIPPED = []
+OPC_FIELD_LABEL = {}
+
+# API 返回的部分参数值是繁体中文（原厂源数据如此），英文页上按下面这张表映射成英文；
+# 值原样保留在 opoyoconn_export.json 里，只是展示时替换。
+OPC_VALUE_EN = {
+    "捲帶 / 散裝（依數量）": "Tape & reel / bulk (by quantity)",
+    "現貨 3–5 天 · 訂製品 3–4 週": "Stock 3–5 days · custom 3–4 weeks",
+    "DIP 插件": "DIP (through-hole)",
+    "SMT 表面貼裝": "SMT (surface mount)",
+    "半金鍚": "Gold flash",
+    "公頭 Plug": "Plug (male)",
+    "鍍金（工業級）": "Gold plated (industrial grade)",
+    "USB Type-C 公頭": "USB Type-C plug",
+    "全鍍金": "Full gold plating",
+    "SMA 同軸": "SMA coaxial",
+    "鋁合金": "Aluminium alloy",
+    "黑（K） / 白（W）": "Black (K) / White (W)",
+    "黑色": "Black",
+    "黑（K）": "Black (K)",
+    "防水結構": "Waterproof construction",
+    "母座 Receptacle": "Receptacle (female)",
+    "配接長度: 6.00mm": "Mating length: 6.00 mm",
+    "立式": "Vertical",
+    "SIM 卡": "SIM card",
+    "配接長度: 4.00mm": "Mating length: 4.00 mm",
+    "配接長度 / 焊腳長度": "Mating length / solder tail length",
+    "標準=無彎腳": "Standard = straight (no kinked leads)",
+    "灰色": "Grey",
+    "母頭": "Receptacle (female)",
+    "焊線式": "Wire solder",
+    "簡牛 Box Header": "Shrouded box header",
+    "SMT 表面貼裝 · 沉板式": "SMT · mid-mount (sink board)",
+    "內建 LED": "Built-in LED",
+    "4 mm 香蕉插頭": "4 mm banana plug",
+    "公座": "Plug (male)",
+    "50Ω 或 75Ω": "50 Ω or 75 Ω",
+    "配接長度 / 焊腳長度 / 板堆疊高度": "Mating length / solder tail length / board stacking height",
+    "5.9mm DC電源插座": "5.9 mm DC power jack",
+    "HDMI 母頭": "HDMI female",
+    "VGA 母頭": "VGA female",
+    "夾板式": "Straddle mount",
+    "內建電阻": "Built-in resistor",
+    "SMT 表面貼裝 · 立式": "SMT · vertical",
+    "黑色（A） / 藍色（B） / 橙色（C） / 紅色（D） / 白色（E） / 淺藍（F） / 淺綠（G） / 淺粉紅（H） / 淺紫（J）":
+        "Black (A) / Blue (B) / Orange (C) / Red (D) / White (E) / Light blue (F) / Light green (G) / Light pink (H) / Light purple (J)",
+    "DisplayPort 公頭": "DisplayPort plug",
+    "DVI-I 母頭": "DVI-I female",
+    "Mini DisplayPort 公頭": "Mini DisplayPort plug",
+    "黑色（A）": "Black (A)",
+    "USB 3.2 Gen 1 Type-A x 2 母座連接埠": "USB 3.2 Gen 1 Type-A x 2 receptacle ports",
+    "迷你型": "Mini type",
+    "管裝": "Tube",
+    "配接長度: 3.00mm": "Mating length: 3.00 mm",
+    "彎腳": "Kinked leads",
+    "法蘭安裝": "Flange mount",
+    "米色（-BE）": "Beige (-BE)",
+    "USB 3.2 Gen 1 Type-A x 1 母座連接埠": "USB 3.2 Gen 1 Type-A x 1 receptacle port",
+    "USB 3.2 Gen 1 Type-A x 3 母座連接埠": "USB 3.2 Gen 1 Type-A x 3 receptacle ports",
+    "圓形": "Round",
+    "36 或 50": "36 or 50",
+    "7 安培": "7 A",
+    "20 安培": "20 A",
+    "銀色（-01）": "Silver (-01)",
+    "綠/紫色": "Green / purple",
+    "全鍍金 品號表列: ● WPHDS15SNK2E5MB ● WPHDS26SNK2E5MB ● WPHDS44SNK2E5MB ● WPHDS62SNK2E5MB":
+        "Full gold plating. Part numbers: WPHDS15SNK2E5MB, WPHDS26SNK2E5MB, WPHDS44SNK2E5MB, WPHDS62SNK2E5MB",
+    "全鍍金 品號表列: ● WPHDS15PNK1E5MB ● WPHDS26PNK1E5MB ● WPHDS44PNK1E5MB ● WPHDS62PNK1E5MB":
+        "Full gold plating. Part numbers: WPHDS15PNK1E5MB, WPHDS26PNK1E5MB, WPHDS44PNK1E5MB, WPHDS62PNK1E5MB",
+    "管裝 或 卷裝": "Tube or reel",
+    "金（G） 或 錫（T）": "Gold (G) or tin (T)",
+    "配接長度 / 表面貼焊長度": "Mating length / SMD solder length",
+    "FAKRA 車規射頻": "FAKRA automotive RF",
+    "黑（k） / 白（W）": "Black (K) / White (W)",
+    "雙層鐵殼 · 全屏蔽": "Double metal shell · full shielding",
+    "Wafer 插座": "Wafer connector",
+    "多芯": "Multi-core",
+    "8.4mm無絕緣圓盤端子": "8.4 mm uninsulated ring terminal",
+    "DVI 12+5P公對VGA公連接線。 連接線2: USB 2.0 Type-A公對Type-B公連接線。 連接線3: D-SUB 15P公對4.14mm 6612M1-04P連接線。 備註: 連接線1、連接線2與連接線3用熱縮套管包覆在一起。":
+        "Cable 1: DVI 12+5P male to VGA male. Cable 2: USB 2.0 Type-A male to Type-B male. Cable 3: D-SUB 15P male to 4.14 mm 6612M1-04P. Note: cables 1–3 are bundled together in heat-shrink tubing.",
+    "USB 2.0 Type-A公對MINI USB Type-B 5P公連接線。 連接線2: 4.50mm JST ELP-03V膠殼對3.96mm 3960-03P膠殼 & ∅4.30mm 圓型端子連接線。 備註: 連接線1與連接線2用卷式結束帶包覆在一起。":
+        "Cable 1: USB 2.0 Type-A male to Mini USB Type-B 5P male. Cable 2: 4.50 mm JST ELP-03V housing to 3.96 mm 3960-03P housing and Ø4.30 mm ring terminal. Note: cables 1 and 2 are bundled with spiral wrap.",
+    "02 ~ 42芯": "02–42 positions",
+    "7.0mm DC電源插座": "7.0 mm DC power jack",
+    "1.3x3.5mm DC電源插座": "1.3 × 3.5 mm DC power jack",
+    "全向性": "Omnidirectional",
+    "反極性SMA公頭": "Reverse-polarity SMA plug",
+    "藍色": "Blue",
+    "HDMI 公頭": "HDMI plug (male)",
+    "DisplayPort 母頭": "DisplayPort receptacle (female)",
+    "HDMI/HDMI 母頭": "HDMI/HDMI receptacle",
+    "HDMI/VGA 母頭": "HDMI/VGA receptacle",
+    "VGA公座+3.5mm立體聲插頭": "VGA male + 3.5 mm stereo plug",
+    "USB 3.2 Gen 1 Type-A x 4 母座連接埠": "USB 3.2 Gen 1 Type-A x 4 receptacle ports",
+    "USB 3.2 Gen 2 Type-A x 2 母座連接埠 （支援 10Gbps）": "USB 3.2 Gen 2 Type-A x 2 receptacle ports (10 Gbps)",
+    "USB 2.0 Type-A x 1 母座連接埠": "USB 2.0 Type-A x 1 receptacle port",
+    "USB 3.0 Type-A 公頭": "USB 3.0 Type-A plug (male)",
+    "USB 3.0 Type-A x 4 母座連接埠": "USB 3.0 Type-A x 4 receptacle ports",
+    "USB 3.0 Type-A x 2 母座連接埠": "USB 3.0 Type-A x 2 receptacle ports",
+    "USB C 型轉 C 型電纜 L=13cm": "USB Type-C to Type-C cable, L = 13 cm",
+    "耐高溫": "High-temperature resistant",
+    "自鎖式 Push-Lock": "Self-locking (push-lock)",
+    "紅 / 藍 / 黃 / 綠 / 白 五色": "Red / blue / yellow / green / white (5 colours)",
+    "三向操作": "Three-way operation",
+    "D-Sub 28-20 AWG端子": "D-SUB 28–20 AWG terminal",
+    "水晶頭（8P8C, 6P6C, 6P4C, 4P4C & 4P2C & Dec or Off Set 6P6C）":
+        "Modular plug (8P8C, 6P6C, 6P4C, 4P4C & 4P2C & Dec or Off Set 6P6C)",
+    "水晶頭8P8C/RJ45": "Modular plug 8P8C / RJ45",
+}
+# 24 个小类在 API 里没有 name_en，只有繁体名；英文页用下面这张表
+OPC_SUB_EN = {
+    "FAKRA／車規射頻": "FAKRA / automotive RF",
+    "USB A型": "USB Type-A",
+    "USB C型・防水": "USB Type-C · waterproof",
+    "Micro USB": "Micro USB",
+    "USB C型・沉板": "USB Type-C · mid-mount",
+    "USB C型・立式": "USB Type-C · vertical",
+    "USB 3.1 Type-E": "USB 3.1 Type-E",
+    "1.00mm 板裝插座（Wafer）": "1.00mm PCB wafer header",
+    "1.25mm 板裝插座（Wafer）": "1.25mm PCB wafer header",
+    "1.50mm 板裝插座（Wafer）": "1.50mm PCB wafer header",
+    "2.00mm 板裝插座（Wafer）": "2.00mm PCB wafer header",
+    "2.50mm 板裝插座（Wafer）": "2.50mm PCB wafer header",
+    "3.00mm 板裝插座（Wafer）": "3.00mm PCB wafer header",
+    "3.50mm 板裝插座（Wafer）": "3.50mm PCB wafer header",
+    "3.96mm 板裝插座（Wafer）": "3.96mm PCB wafer header",
+    "4.20mm 板裝插座（Wafer）": "4.20mm PCB wafer header",
+    "5.08mm 板裝插座（Wafer）": "5.08mm PCB wafer header",
+    "6.35mm 板裝插座（Wafer）": "6.35mm PCB wafer header",
+    "0.50mm LVDS 插座": "0.50mm LVDS connector",
+    "2.00mm 防水線對板": "2.00mm waterproof wire-to-board",
+    "2.54mm 板裝插座（Wafer）": "2.54mm PCB wafer header",
+    "USB + RJ45 複合型": "USB + RJ45 combo",
+    "帶燈輕觸開關": "Illuminated tactile switch",
+    "多功能按鍵開關": "Multi-function push switch",
+    "震動感測器": "Vibration sensor",
+}
+_OPC_CJK = re.compile("[\u4e00-\u9fff]")
+
+def _opc_sub_name(s):
+    n = (s.get("name_en") or "").strip()
+    return n or OPC_SUB_EN.get(s.get("name") or "", "")
+
+
+def _opc_val(v):
+    s = str(v).strip() if v is not None else ""
+    if not s:
+        return ""
+    return OPC_VALUE_EN.get(s, s)
+
+
+def _opc_field(key):
+    return OPC_FIELD_LABEL.get(key, key.replace("_", " ").title())
+
+
+def _opc_load():
+    global OPC
+    if not os.path.exists(_OPC_FILE):
+        return
+    import json as _json
+    with open(_OPC_FILE, encoding="utf-8") as fh:
+        OPC = _json.load(fh)
+    for c in OPC.get("categories", []):
+        cat = {"id": c["id"], "name": c.get("name_en") or c.get("name"),
+               "count": c.get("product_count", 0), "kinds": []}
+        for k in c.get("kinds", []):
+            kk = {"cat": c["id"], "cat_name": cat["name"], "key": k["key"],
+                  "name": k.get("name_en") or k.get("name"),
+                  "count": k.get("product_count", 0), "fields": [],
+                  "subs": {s["key"]: _opc_sub_name(s) for s in k.get("subs", [])},
+                  "sub_list": [{"key": s["key"], "name": _opc_sub_name(s)}
+                               for s in k.get("subs", []) if _opc_sub_name(s)]}
+            for f in k.get("fields", []):
+                lab = f.get("name_en") or f.get("name") or f["key"]
+                OPC_FIELD_LABEL.setdefault(f["key"], lab)
+                kk["fields"].append({"key": f["key"], "label": lab, "order": f.get("order", 99)})
+            kk["fields"].sort(key=lambda x: x["order"])
+            cat["kinds"].append(kk)
+            OPC_KIND_LIST.append(kk)
+        OPC_CATS.append(cat)
+
+    for p in OPC.get("products", []):
+        for key in (p.get("specs") or {}):
+            OPC_FIELD_LABEL.setdefault(key, key.replace("_", " ").title())
+
+    kinds_by = {(k["cat"], k["key"]): k for k in OPC_KIND_LIST}
+    global OPC_SKIPPED
+    for p in OPC.get("products", []):
+        if not (p.get("name_en") or "").strip() and _OPC_CJK.search(p.get("model") or ""):
+            OPC_SKIPPED.append(p["id"])
+            continue
+        p["_path"] = "/opoyoconn/%s.html" % p["id"]
+        p["_rfq"] = "../contact.html?mpn=%s#rfq" % _q(p["model"])
+        p["_name_en"] = (p.get("name_en") or "").strip()
+        p["_name"] = p["_name_en"] or p["model"]
+        p["_specs"] = [(OPC_FIELD_LABEL.get(key, key), _opc_val(v))
+                       for key, v in (p.get("specs") or {}).items() if str(v or "").strip()]
+        p["_parts"] = [str(x) for x in (p.get("part_numbers") or [])]
+        kk = kinds_by.get((p["cat"], p["kind"]), {})
+        p["_kind_name"] = kk.get("name") or p["kind"]
+        p["_cat_name"] = kk.get("cat_name") or p["cat"]
+        p["_sub_name"] = (kk.get("subs") or {}).get(p["sub"]) or ""
+        OPC_PROD_LIST.append(p)
+        OPC_BY_KIND_PRODUCTS.setdefault((p["cat"], p["kind"]), []).append(p)
+        OPC_BY_SUB_PRODUCTS.setdefault(p["sub"], []).append(p)
+    for v in OPC_BY_KIND_PRODUCTS.values():
+        v.sort(key=lambda x: (x["model"].lower(), x["_name"].lower(), x["id"]))
+    for kk in OPC_KIND_LIST:
+        kk["count"] = len(OPC_BY_KIND_PRODUCTS.get((kk["cat"], kk["key"]), []))
+    for cat in OPC_CATS:
+        cat["count"] = sum(k["count"] for k in cat["kinds"])
+    for v in OPC_BY_SUB_PRODUCTS.values():
+        v.sort(key=lambda x: (x["model"].lower(), x["id"]))
+
+    for kk in OPC_KIND_LIST:
+        keys = [f["key"] for f in kk["fields"]]
+        extra = []
+        for p in OPC_BY_KIND_PRODUCTS.get((kk["cat"], kk["key"]), []):
+            for key in (p.get("specs") or {}):
+                if key not in keys and key not in extra:
+                    extra.append(key)
+        extra.sort()
+        kk["cols"] = kk["fields"] + [{"key": e, "label": _opc_field(e)} for e in extra]
+
+    ids = [p["id"] for p in OPC_PROD_LIST]
+    assert len(ids) == len(set(ids)), "duplicate OPOYOCONN product id"
+
+
+_opc_load()
+
+
+def _opc_updated():
+    ts = (OPC or {}).get("data_updated", "")[:10]
+    try:
+        return _dt.datetime.strptime(ts, "%Y-%m-%d").strftime("%d %b %Y").lstrip("0")
+    except Exception:
+        return ""
+
+
+def opc_hub_page():
+    nprod = len(OPC_PROD_LIST)
+    nkinds = len(OPC_KIND_LIST)
+    ncats = len(OPC_CATS)
+    npn = sum(len(p["_parts"]) for p in OPC_PROD_LIST)
+    nstr = "{:,}".format(nprod)
+    url = "%s/opoyoconn/" % SITE
+    title = "OPOYOCONN catalogue — %s connectors &amp; wiring products in %d lines | OPOYON" % (nstr, nkinds)
+    desc = ("OPOYOCONN product catalogue: %s products and %s part numbers across %d categories — "
+            "connectors, terminals, cable assemblies, wiring accessories and RF parts."
+            % (nstr, "{:,}".format(npn), ncats))[:158]
+    schema = ('<script type="application/ld+json">'
+              '{"@context":"https://schema.org","@type":"CollectionPage","name":"OPOYOCONN catalogue",'
+              '"url":"%s","isPartOf":{"@type":"WebSite","name":"OPOYON","url":"%s/"},'
+              '"breadcrumb":{"@type":"BreadcrumbList","itemListElement":['
+              '{"@type":"ListItem","position":1,"name":"Home","item":"%s/"},'
+              '{"@type":"ListItem","position":2,"name":"Authorized brands","item":"%s/partnered-brands.html"},'
+              '{"@type":"ListItem","position":3,"name":"OPOYOCONN","item":"%s"}]}}</script>'
+              % (url, SITE, SITE, SITE, url))
+
+    cards = []
+    for c in OPC_CATS:
+        items = []
+        for k in c["kinds"]:
+            items.append(
+                '<li><a href="' + c["id"] + "/" + k["key"] + '.html" style="display:flex;justify-content:space-between;'
+                'gap:14px;padding:7px 0;border-bottom:1px solid var(--line);font-size:14px;color:var(--text)">'
+                '<span>' + _esc(k["name"]) + '</span><span style="color:var(--muted-2);font-size:12.5px;'
+                'white-space:nowrap">' + "{:,}".format(k["count"]) + '</span></a></li>')
+        cards.append(
+            '<article class="pb-card" id="' + c["id"] + '"><div class="pb-head"><h2>' + _esc(c["name"])
+            + '</h2><span class="pb-note">' + "{:,}".format(c["count"]) + ' products</span></div>'
+            '<ul style="list-style:none;padding:0;margin:16px 0 0">' + "".join(items) + '</ul></article>')
+
+    body = _head(title, _esc(desc), url, schema, p="../")
+    return body + """
+{header}
+
+<main>
+<section class="page-hero">
+  <div class="container">
+    <div class="page-hero-inner">
+      {crumbs}
+      <p class="eyebrow" style="margin-bottom:14px">Authorized brand</p>
+      <h1>OPOYOCONN</h1>
+      <p class="lead" style="margin-top:16px;max-width:740px">
+        Connectors, terminals, cable assemblies, wiring accessories and RF parts — the full
+        OPOYOCONN catalogue. {n} products with {npn} part numbers across {nk} product lines;
+        pick a line below or send the part numbers straight to our team.
+      </p>
+      <div class="pdp-chips">
+        <span class="pdp-chip"><b>{n}</b> products</span>
+        <span class="pdp-chip"><b>{npn}</b> part numbers</span>
+        <span class="pdp-chip"><b>{nk}</b> product lines</span>
+        <span class="pdp-chip"><b>{nc}</b> categories</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section" style="padding-top:36px">
+  <div class="container">
+    <div class="pb-grid">
+{cards}
+    </div>
+  </div>
+</section>
+
+<section class="section" style="padding-top:0">
+  <div class="container">
+    <div style="padding:28px 30px;border:1px solid var(--line);border-radius:14px;background:var(--mist)">
+      <h3 style="margin:0 0 8px">Need a quote on OPOYOCONN parts?</h3>
+      <p style="margin:0;color:var(--muted);font-size:15px;max-width:660px">
+        Send the part numbers and quantities. Every line is checked against the OPOYOCONN catalogue
+        before it is quoted, and the reply carries stock and lead time. Drawings and datasheets
+        are available on request.
+      </p>
+      {cta}
+    </div>
+  </div>
+</section>
+</main>
+
+{footer}
+
+<script src="{pref}assets/js/main.js" defer></script>
+</body>
+</html>
+""".format(header=header("../", "brands"), footer=footer("../"),
+           crumbs=_crumbs("../", [("Authorized brands", "partnered-brands.html"), ("OPOYOCONN", None)]),
+           n=nstr, npn="{:,}".format(npn), nc=ncats, nk=nkinds, cards="\n".join(cards),
+           cta=_cta("Send a part number", "../contact.html#rfq", "../"), pref="../")
+
+
+def opc_kind_page(k):
+    prods = OPC_BY_KIND_PRODUCTS.get((k["cat"], k["key"]), [])
+    n = len(prods)
+    cols = k["cols"]
+    url = "%s/opoyoconn/%s/%s.html" % (SITE, k["cat"], k["key"])
+    title = "%s — %d OPOYOCONN products | OPOYON" % (_esc(k["name"]), n)
+    desc = ("OPOYOCONN %s: %d products with published specifications. Filter the table and "
+            "open a product for its part numbers and specs." % (k["name"], n))[:158]
+    schema = ('<script type="application/ld+json">'
+              '{"@context":"https://schema.org","@type":"CollectionPage","name":"%s",'
+              '"url":"%s","isPartOf":{"@type":"WebSite","name":"OPOYON","url":"%s/"},'
+              '"breadcrumb":{"@type":"BreadcrumbList","itemListElement":['
+              '{"@type":"ListItem","position":1,"name":"Home","item":"%s/"},'
+              '{"@type":"ListItem","position":2,"name":"Authorized brands","item":"%s/partnered-brands.html"},'
+              '{"@type":"ListItem","position":3,"name":"OPOYOCONN","item":"%s/opoyoconn/"},'
+              '{"@type":"ListItem","position":4,"name":"%s","item":"%s"}]}}</script>'
+              % (_esc(k["name"]).replace('"', "'"), url, SITE, SITE, SITE, SITE,
+                 _esc(k["name"]).replace('"', "'"), url))
+
+    rows = []
+    for p in prods:
+        cells = []
+        raw = p.get("specs") or {}
+        for c in cols:
+            v = _opc_val(raw.get(c["key"], ""))
+            cells.append("<td>" + (_esc(v) if v else "—") + "</td>")
+        rows.append('<tr><td style="%s"><a href="../%s.html">%s</a></td><td>%s</td>%s<td>%d</td></tr>'
+                    % (_KRN_MONO, p["id"], _esc(p["model"]), _esc(p["_name_en"]) if p["_name_en"] else "—",
+                       "".join(cells), len(p["_parts"])))
+
+    head_th = ('<th>Part number</th><th data-nofacet>Description</th>'
+               + "".join("<th>%s</th>" % _esc(c["label"]) for c in cols)
+               + '<th>P/Ns</th>')
+
+    subs = [s for s in k["sub_list"] if s["key"] in set(p["sub"] for p in prods)]
+    sub_html = ""
+    if len(subs) > 1:
+        sub_html = ('<details style="margin:0 0 16px;font-size:13.5px;color:var(--muted)">'
+                    '<summary style="cursor:pointer;font-weight:600;color:var(--text)">'
+                    'Subcategories (%d)</summary>'
+                    '<p style="margin:10px 0 0;line-height:1.8">'
+                    % len(subs)
+                    + " &nbsp;·&nbsp; ".join("%s (%d)" % (_esc(s["name"]),
+                                                           sum(1 for p in prods if p["sub"] == s["key"]))
+                                              for s in subs) + "</p></details>")
+
+    sibs = [x for x in OPC_KIND_LIST if x["cat"] == k["cat"] and x["key"] != k["key"]]
+    sib_html = ""
+    if sibs:
+        sib_html = ('<h2>More in ' + _esc(k["cat_name"]) + '</h2>'
+                    '<ul style="display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));'
+                    'gap:8px;list-style:none;padding:0;margin:16px 0 0">'
+                    + "".join('<li><a href="%s.html" style="display:block;padding:11px 14px;border:1px solid '
+                              'var(--line);border-radius:9px;font-size:14px;color:var(--text)">%s'
+                              '<span style="display:block;margin-top:3px;font-size:12.5px;color:var(--muted-2)">'
+                              '%d products</span></a></li>' % (x["key"], _esc(x["name"]), x["count"])
+                              for x in sibs) + "</ul>")
+
+    body = _head(title, _esc(desc), url, schema, p="../../")
+    return body + """
+{header}
+
+<main>
+<section class="page-hero">
+  <div class="container">
+    <div class="page-hero-inner">
+      {crumbs}
+      <p class="eyebrow" style="margin-bottom:14px">OPOYOCONN &nbsp;·&nbsp; {cat_name}</p>
+      <h1>{kind_name}</h1>
+      <p class="lead" style="margin-top:16px;max-width:700px">
+        {n} OPOYOCONN products in this line, with the parameters published in the catalogue.
+        Filter the table below, then open a product for its part numbers and full specifications.
+      </p>
+    </div>
+  </div>
+</section>
+
+<section class="section" style="padding-top:36px">
+  <div class="container">
+    <div class="article-body" style="max-width:none">
+      {sub_html}
+      <div class="kf" id="kf">
+        <div class="kf-top">
+          <input id="krnFilter" class="kf-search" type="search" placeholder="Search part number, description or value — {n} products" aria-label="Search products">
+          <span class="kf-count" id="kfCount"></span>
+          <button type="button" class="kf-clear" id="kfClear" hidden>Clear all</button>
+        </div>
+        <div class="kf-facets" id="kfFacets"></div>
+      </div>
+      <div class="table-wrap"><table class="data krn"><thead><tr>{head_th}</tr></thead><tbody>{rows}</tbody></table></div>
+      {sib_html}
+      <div style="margin-top:46px;padding:26px 28px;border:1px solid var(--line);border-radius:14px;background:var(--mist)">
+        <h3 style="margin:0 0 8px">Send a part list for {kind_name}</h3>
+        <p style="margin:0;color:var(--muted);font-size:15px">
+          One spreadsheet, one quote back — with stock, lead times and alternates flagged.
+        </p>
+        <div class="hero-actions" style="margin-top:40px"><a class="btn btn--primary" href="../../contact.html#rfq">Request a quote<svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M2.5 8h11M9.5 4l4 4-4 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a><a class="btn btn--outline" href="../../bom-service.html">Send a BOM instead</a></div>
+      </div>
+      <p style="margin-top:30px"><a href="../" style="color:var(--teal-800);font-weight:600">All OPOYOCONN products</a></p>
+    </div>
+  </div>
+</section>
+</main>
+
+{footer}
+
+<script src="{pref}assets/js/krn-filter.js" defer></script>
+<script src="{pref}assets/js/main.js" defer></script>
+</body>
+</html>
+""".format(header=header("../../", "brands"), footer=footer("../../"),
+           crumbs=_crumbs("../../", [("Authorized brands", "partnered-brands.html"),
+                                     ("OPOYOCONN", "opoyoconn/"), (k["name"], None)]),
+           cat_name=_esc(k["cat_name"]), kind_name=_esc(k["name"]), n="{:,}".format(n),
+           head_th=head_th, rows="".join(rows), sib_html=sib_html, sub_html=sub_html, pref="../../")
+
+
+def opc_product_page(p):
+    model = p["model"]
+    name = p["_name"]
+    kind_name = p["_kind_name"]
+    cat_name = p["_cat_name"]
+    sub_name = p["_sub_name"]
+    specs = p["_specs"]
+    parts = p["_parts"]
+    image = p.get("image") or ""
+    local_img = "img/%s.jpg" % p["id"]
+    if os.path.exists(os.path.join(ROOT, "opoyoconn", "img", p["id"] + ".jpg")):
+        img_src = local_img
+    else:
+        img_src = image
+    url = SITE + p["_path"]
+    kind_url = "/opoyoconn/%s/%s.html" % (p["cat"], p["kind"])
+    nprod = "{:,}".format(len(OPC_PROD_LIST))
+    updated = _opc_updated()
+
+    spec_txt = ", ".join("%s %s" % (lab, val) for lab, val in specs[:4])
+    npn = len(parts)
+    pn_text = "%d part number%s" % (npn, "" if npn == 1 else "s")
+    desc = "%s — OPOYOCONN %s, %s." % (name, kind_name, pn_text)
+    if spec_txt and len(desc) + len(spec_txt) + 2 <= 155:
+        desc = desc[:-1] + ". " + spec_txt + "."
+    desc = _truncate(desc, 155)
+
+    import json as _json
+    prod_schema = {
+        "@context": "https://schema.org", "@type": "Product",
+        "sku": model, "mpn": model, "name": name,
+        "description": desc,
+        "brand": {"@type": "Brand", "name": "OPOYOCONN"},
+        "category": kind_name,
+        "url": url,
+        "additionalProperty": [{"@type": "PropertyValue", "name": lab, "value": val}
+                               for lab, val in specs],
+    }
+    if img_src:
+        prod_schema["image"] = img_src if img_src.startswith("http") else (SITE + "/opoyoconn/" + img_src)
+    crumbs_schema = {
+        "@context": "https://schema.org", "@type": "BreadcrumbList",
+        "itemListElement": [
+            {"@type": "ListItem", "position": 1, "name": "Home", "item": SITE + "/"},
+            {"@type": "ListItem", "position": 2, "name": "Authorized brands",
+             "item": SITE + "/partnered-brands.html"},
+            {"@type": "ListItem", "position": 3, "name": "OPOYOCONN", "item": SITE + "/opoyoconn/"},
+            {"@type": "ListItem", "position": 4, "name": kind_name, "item": SITE + kind_url},
+            {"@type": "ListItem", "position": 5, "name": name, "item": url},
+        ],
+    }
+    schema = ('<script type="application/ld+json">%s</script>\n<script type="application/ld+json">%s</script>'
+              % (_json.dumps(prod_schema, ensure_ascii=False), _json.dumps(crumbs_schema, ensure_ascii=False)))
+
+    chips = []
+    chips.append('<span class="pdp-chip">Model <b>%s</b></span>' % _esc(model))
+    chips.append('<span class="pdp-chip">Line <b>%s</b></span>' % _esc(kind_name))
+    if sub_name:
+        chips.append('<span class="pdp-chip">Subcategory <b>%s</b></span>' % _esc(sub_name))
+    if parts:
+        chips.append('<span class="pdp-chip">Part numbers <b>%d</b></span>' % len(parts))
+    chips_html = '<div class="pdp-chips">%s</div>' % "".join(chips)
+
+    if specs:
+        spec_table = ('<h2>Specifications</h2>\n<div class="table-scroll"><table><thead><tr>'
+                      '<th>Parameter</th><th>Value</th></tr></thead><tbody>%s</tbody></table></div>'
+                      % "".join("<tr><td>%s</td><td>%s</td></tr>" % (_esc(lab), _esc(val))
+                                for lab, val in specs))
+    else:
+        spec_table = ('<h2>Specifications</h2>\n<p>No electrical parameters are published in the '
+                      'OPOYOCONN catalogue for this item. <a href="%s">Ask our team</a> for the '
+                      'drawing and the full specification.</p>' % p["_rfq"])
+
+    if parts:
+        pn_items = "".join(
+            '<span style="display:inline-block;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;'
+            'font-size:13px;padding:5px 11px;border:1px solid var(--line);border-radius:7px;'
+            'background:#fff;margin:0 6px 6px 0">%s</span>' % _esc(x) for x in parts)
+        parts_html = ('<h2>Part numbers (%d)</h2>\n<div style="margin:14px 0 0">%s</div>'
+                      % (len(parts), pn_items))
+    else:
+        parts_html = ('<h2>Part numbers</h2>\n<p>No part numbers are listed for %s in the catalogue. '
+                      'Send the model and we will confirm the variants available.</p>' % _esc(model))
+
+    ds_html = ('<h2>Datasheet</h2>\n<p>No public datasheet is published for %s. '
+               '<a href="%s">Ask our team</a> and we will send the drawing or a datasheet '
+               'with the quote.</p>' % (_esc(model), p["_rfq"]))
+
+    others = [x for x in OPC_BY_SUB_PRODUCTS.get(p["sub"], []) if x["id"] != p["id"]]
+    if len(others) < 4:
+        seen = set(x["id"] for x in others)
+        for x in OPC_BY_KIND_PRODUCTS.get((p["cat"], p["kind"]), []):
+            if x["id"] != p["id"] and x["id"] not in seen:
+                others.append(x)
+                seen.add(x["id"])
+            if len(others) >= 12:
+                break
+    others = others[:12]
+    related_html = ""
+    if others:
+        related_html = ('<h2>Other products in %s</h2><ul class="pdp-related">%s</ul>'
+                        % (_esc(kind_name), "".join(
+                            '<li><a href="%s.html"><span style="display:block;font-size:14.5px;font-weight:620;'
+                            'color:var(--text)">%s</span><span style="display:block;margin-top:4px;font-size:12.5px;'
+                            'color:var(--muted)">%s</span></a></li>'
+                            % (r["id"], _esc(r["_name"]), _esc(r["model"]))
+                            for r in others)))
+
+    img_html = ""
+    if img_src:
+        img_html = ('<p style="margin:0 0 26px"><img src="%s" alt="%s — OPOYOCONN %s" '
+                    'style="display:block;width:100%%;max-width:420px;height:auto;border:1px solid var(--line);'
+                    'border-radius:12px;background:#fff" loading="lazy" width="420" height="315"></p>'
+                    % (_esc(img_src), _esc(name), _esc(kind_name)))
+
+    aside = """
+      <div class="pdp-aside">
+        <div class="aside-card">
+          <h3 style="margin:0 0 4px;font-size:15px">Get a quote</h3>
+          <dl class="pdp-kv">
+            <div><dt>Model</dt><dd>{model}</dd></div>
+            <div><dt>Line</dt><dd>{kind}</dd></div>
+            <div><dt>Pricing</dt><dd>Quoted per line</dd></div>
+            <div><dt>Datasheet</dt><dd>On request</dd></div>
+          </dl>
+          <div class="pdp-actions">
+            <a class="btn btn--primary" href="{rfq}">Request a quote</a>
+          </div>
+          <p style="margin:14px 0 0;font-size:12.5px;line-height:1.55;color:var(--muted-2)">
+            Prices move with allocation and channel stock, so every quote carries a validity window.
+          </p>
+        </div>
+        <div class="aside-card">
+          <h3 style="margin:0 0 6px;font-size:15px">OPOYOCONN catalogue</h3>
+          <p style="margin:0 0 12px;font-size:13.5px;line-height:1.6;color:var(--muted)">
+            {n} OPOYOCONN products across connectors, terminals, cable assemblies and wiring accessories.
+          </p>
+          <a href="../" style="font-size:13.5px;font-weight:600;color:var(--teal-800)">All OPOYOCONN products &rarr;</a>
+        </div>
+        <div class="aside-card">
+          <h3 style="margin:0 0 6px;font-size:15px">In a hurry?</h3>
+          <p style="margin:0 0 12px;font-size:13.5px;line-height:1.6;color:var(--muted)">
+            Send the whole BOM instead of one line. You get one quote back with alternates and lead times.
+          </p>
+          <a href="../bom-service.html" style="font-size:13.5px;font-weight:600;color:var(--teal-800)">
+            How BOM sourcing works &rarr;</a>
+        </div>
+      </div>""".format(model=_esc(model), kind=_esc(kind_name), rfq=p["_rfq"], n=nprod)
+
+    head = _head(title=_esc("%s — OPOYOCONN %s | OPOYON" % (name, kind_name)),
+                 desc=_esc(desc), url=url, extra_schema=schema, p="../")
+    return head + """
+{header}
+
+<main>
+<section class="page-hero">
+  <div class="container">
+    <div class="page-hero-inner">
+      {crumbs}
+      <p class="eyebrow" style="margin-bottom:12px">OPOYOCONN &nbsp;·&nbsp; {kind_name}</p>
+      <h1 style="font-size:clamp(28px,3.6vw,42px);letter-spacing:-.02em">{name}</h1>
+      <p class="lead" style="margin-top:12px;max-width:720px">{lead_model}{sub_line} — {pn_text} listed in the OPOYOCONN catalogue.</p>
+      {chips}
+    </div>
+  </div>
+</section>
+
+<section class="section" style="padding-top:32px">
+  <div class="container">
+    <div class="pdp-grid">
+      <div class="article-body">
+        {img_html}
+        {spec_table}
+        {parts_html}
+        {ds_html}
+        {related_html}
+        <p style="margin-top:34px;font-size:12.5px;color:var(--muted-2)">
+          Catalogue data published by OPOYOCONN, last updated {updated}. Always confirm against the
+          current drawing or datasheet before design freeze.
+        </p>
+      </div>
+      {aside}
+    </div>
+  </div>
+</section>
+
+<section class="section" style="padding-top:0">
+  <div class="container">
+    <div style="padding:28px 30px;border:1px solid var(--line);border-radius:14px;background:var(--mist)">
+      <h3 style="margin:0 0 8px">Need this part in volume?</h3>
+      <p style="margin:0;color:var(--muted);font-size:15px;max-width:640px">
+        Send the part number and the quantity. If the exact line is short we come back with the
+        closest compatible alternate rather than leaving it blank.
+      </p>
+      {cta}
+    </div>
+  </div>
+</section>
+</main>
+
+{footer}
+
+<script src="../assets/js/main.js" defer></script>
+</body>
+</html>
+""".format(header=header("../", "brands"), footer=footer("../"),
+           crumbs=_crumbs("../", [("Authorized brands", "partnered-brands.html"),
+                                  ("OPOYOCONN", "opoyoconn/"), (kind_name, kind_url),
+                                  (name, None)]),
+           kind_name=_esc(kind_name), name=_esc(name), model=_esc(model),
+           sub_line=(" &nbsp;·&nbsp; " + _esc(sub_name)) if sub_name else "",
+           lead_model=("Model " + _esc(model)) if name != model else _esc(name),
+           pn_text=pn_text, chips=chips_html, img_html=img_html,
+           spec_table=spec_table, parts_html=parts_html, ds_html=ds_html,
+           related_html=related_html, updated=updated, aside=aside,
+           cta=_cta("Request a quote", p["_rfq"], "../"))
+
+
+
 if __name__ == "__main__":
     import sys as _sys
     demo = "--demo" in _sys.argv
@@ -3016,6 +3730,31 @@ if __name__ == "__main__":
         for _p in KRN_PROD_LIST:
             total += write(os.path.join("krn-semi", _p["_slug"] + ".html"), krn_product_page(_p))
             krn_pages += 1
+        _known = set(["index.html"])
+        for _k in KRN_KIND_LIST:
+            _known.add("%s/%s.html" % (_k["cat"], _k["key"]))
+        for _p in KRN_PROD_LIST:
+            _known.add(_p["_slug"] + ".html")
+        prune_pages(os.path.join("krn-semi"), _known)
+
+    # OPOYOCONN 产品目录（数据来自 opoyoconn.com API，见 _build/opoyoconn_export.json）
+    opc_pages = 0
+    if OPC:
+        total += write(os.path.join("opoyoconn", "index.html"), opc_hub_page())
+        opc_pages = 1
+        for _k in OPC_KIND_LIST:
+            total += write(os.path.join("opoyoconn", _k["cat"], _k["key"] + ".html"),
+                           opc_kind_page(_k))
+            opc_pages += 1
+        for _p in OPC_PROD_LIST:
+            total += write(os.path.join("opoyoconn", _p["id"] + ".html"), opc_product_page(_p))
+            opc_pages += 1
+        _known = set(["index.html"])
+        for _k in OPC_KIND_LIST:
+            _known.add("%s/%s.html" % (_k["cat"], _k["key"]))
+        for _p in OPC_PROD_LIST:
+            _known.add(_p["id"] + ".html")
+        prune_pages(os.path.join("opoyoconn"), _known)
 
     # 模板预览：--demo 时用示例数据渲染两份，noindex，供看版式
     demo_products = []
@@ -3042,3 +3781,6 @@ if __name__ == "__main__":
     if krn_pages:
         print("KRN SEMI pages: %d (hub 1 + lines %d + parts %d)"
               % (krn_pages, len(KRN_KIND_LIST), len(KRN_PROD_LIST)))
+    if opc_pages:
+        print("OPOYOCONN pages: %d (hub 1 + lines %d + products %d)"
+              % (opc_pages, len(OPC_KIND_LIST), len(OPC_PROD_LIST)))
