@@ -15,6 +15,7 @@ import hashlib
 import json
 import os
 import sys
+import urllib.error
 import urllib.request
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -36,12 +37,19 @@ def read_key():
 def main():
     force = "--force" in sys.argv
     req = urllib.request.Request(URL, headers={"X-API-Key": read_key(),
-                                               "Accept-Encoding": "gzip"})
-    with urllib.request.urlopen(req, timeout=120) as r:
-        raw = r.read()
-        if r.headers.get("Content-Encoding") == "gzip":
-            import gzip
-            raw = gzip.decompress(raw)
+                                               "Accept-Encoding": "gzip",
+                                               "User-Agent": "opoyon-site-sync/1.0"})
+    try:
+        with urllib.request.urlopen(req, timeout=120) as r:
+            raw = r.read()
+            if r.headers.get("Content-Encoding") == "gzip":
+                import gzip
+                raw = gzip.decompress(raw)
+    except urllib.error.HTTPError as e:
+        body = e.read()[:400].decode("utf-8", "replace")
+        sys.exit("HTTP %s %s | server=%s | ray=%s | body=%s"
+                 % (e.code, e.reason, e.headers.get("server"),
+                    e.headers.get("cf-ray") or e.headers.get("x-vercel-id"), body))
     data = json.loads(raw.decode("utf-8"))
     if not data.get("ok"):
         sys.exit("API 返回异常：%s" % str(data)[:200])
