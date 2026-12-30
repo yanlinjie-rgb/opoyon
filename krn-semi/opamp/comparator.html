@@ -118,7 +118,14 @@
 <section class="section" style="padding-top:36px">
   <div class="container">
     <div class="article-body" style="max-width:none">
-      <p style="margin:0 0 14px"><input id="krnFilter" type="search" placeholder="Filter by part number, package or value — 12 parts" style="width:100%;max-width:460px;padding:10px 14px;border:1px solid var(--line);border-radius:10px;font:inherit"></p>
+      <div class="kf" id="kf">
+        <div class="kf-top">
+          <input id="krnFilter" class="kf-search" type="search" placeholder="Search part number or value — 12 parts" aria-label="Search parts">
+          <span class="kf-count" id="kfCount"></span>
+          <button type="button" class="kf-clear" id="kfClear" hidden>Clear all</button>
+        </div>
+        <div class="kf-facets" id="kfFacets"></div>
+      </div>
       <div class="table-wrap"><table class="data krn"><thead><tr><th>Part number</th><th>Package</th><th>Power supply</th><th>Rail to Rail</th><th>Channel</th><th>IQ</th><th>Maxmum Vos</th><th>Datasheet</th></tr></thead><tbody><tr><td style="font-family:ui-monospace,SFMono-Regular,Menlo,monospace;white-space:nowrap"><a href="../krnv331c5.html">KRNV331C5</a></td><td>SOT353</td><td>2.0V-5.5V</td><td>YES</td><td>1-Line</td><td>100uA</td><td>6mV</td><td>—</td></tr><tr><td style="font-family:ui-monospace,SFMono-Regular,Menlo,monospace;white-space:nowrap"><a href="../krnv331lc5.html">KRNV331LC5</a></td><td>SOT353</td><td>1.8V-5.5V</td><td>NO</td><td>1-Line</td><td>50uA</td><td>4mV</td><td>—</td></tr><tr><td style="font-family:ui-monospace,SFMono-Regular,Menlo,monospace;white-space:nowrap"><a href="../krnv331ls5.html">KRNV331LS5</a></td><td>SOT-23-5</td><td>1.8V-5.5V</td><td>NO</td><td>1-Line</td><td>50uA</td><td>4mV</td><td>—</td></tr><tr><td style="font-family:ui-monospace,SFMono-Regular,Menlo,monospace;white-space:nowrap"><a href="../krnv331s5.html">KRNV331S5</a></td><td>SOT-23-5</td><td>1.8V-5.5V</td><td>YES</td><td>1-Line</td><td>75uA</td><td>3mV</td><td>—</td></tr><tr><td style="font-family:ui-monospace,SFMono-Regular,Menlo,monospace;white-space:nowrap"><a href="../krnv339ls14.html">KRNV339LS14</a></td><td>SOP-14</td><td>1.8V-5.5V</td><td>YES</td><td>4-Line</td><td>100uA</td><td>4mV</td><td>—</td></tr><tr><td style="font-family:ui-monospace,SFMono-Regular,Menlo,monospace;white-space:nowrap"><a href="../krnv393ls8.html">KRNV393LS8</a></td><td>SOP8</td><td>1.8V-5.5V</td><td>YES</td><td>2-Line</td><td>100uA</td><td>4mV</td><td>—</td></tr><tr><td style="font-family:ui-monospace,SFMono-Regular,Menlo,monospace;white-space:nowrap"><a href="../krnv393s8.html">KRNV393S8</a></td><td>SOP8</td><td>1.8V-5.5V</td><td>YES</td><td>2-Line</td><td>75uA</td><td>3mV</td><td>—</td></tr><tr><td style="font-family:ui-monospace,SFMono-Regular,Menlo,monospace;white-space:nowrap"><a href="../lm331bs5.html">LM331BS5</a></td><td>SOT-23-5</td><td>2.0V-36V</td><td>NO</td><td>1-Line</td><td>2800uA</td><td>5mV</td><td>—</td></tr><tr><td style="font-family:ui-monospace,SFMono-Regular,Menlo,monospace;white-space:nowrap"><a href="../lm331s5.html">LM331S5</a></td><td>SOT-23-5</td><td>2.0V-36V</td><td>NO</td><td>1-Line</td><td>800uA</td><td>5mV</td><td>—</td></tr><tr><td style="font-family:ui-monospace,SFMono-Regular,Menlo,monospace;white-space:nowrap"><a href="../lm393ls8.html">LM393LS8</a></td><td>SOP8</td><td>3.0V-30V</td><td>NO</td><td>2-Line</td><td>800uA</td><td>—</td><td>—</td></tr><tr><td style="font-family:ui-monospace,SFMono-Regular,Menlo,monospace;white-space:nowrap"><a href="../lm393s8.html">LM393S8</a></td><td>SOP8</td><td>2.0V-36V</td><td>NO</td><td>2-Line</td><td>—</td><td>—</td><td>—</td></tr><tr><td style="font-family:ui-monospace,SFMono-Regular,Menlo,monospace;white-space:nowrap"><a href="../ts391us5.html">TS391US5</a></td><td>SOT-23-5</td><td>2.0V-36V</td><td>NO</td><td>1-Line</td><td>2800uA</td><td>5mV</td><td>—</td></tr></tbody></table></div>
       <h2>More in Operational Amplifiers &amp; Comparators</h2><ul style="display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:8px;list-style:none;padding:0;margin:16px 0 0"><li><a href="opamp.html" style="display:block;padding:11px 14px;border:1px solid var(--line);border-radius:9px;font-size:14px;color:var(--text)">Operational Amplifiers<span style="display:block;margin-top:3px;font-size:12.5px;color:var(--muted-2)">67 parts</span></a></li><li><a href="audio_amp.html" style="display:block;padding:11px 14px;border:1px solid var(--line);border-radius:9px;font-size:14px;color:var(--text)">Audio Power Amplifiers<span style="display:block;margin-top:3px;font-size:12.5px;color:var(--muted-2)">3 parts</span></a></li><li><a href="rf_amp.html" style="display:block;padding:11px 14px;border:1px solid var(--line);border-radius:9px;font-size:14px;color:var(--text)">RF Amplifiers<span style="display:block;margin-top:3px;font-size:12.5px;color:var(--muted-2)">2 parts</span></a></li></ul>
       <div style="margin-top:46px;padding:26px 28px;border:1px solid var(--line);border-radius:14px;background:var(--mist)">
@@ -196,11 +203,7 @@
 </footer>
 <script src="../../assets/js/track.js" defer></script>
 
-<script>
-(function(){var i=document.getElementById("krnFilter");if(!i)return;var b=document.querySelector("table.data tbody");if(!b)return;
-i.addEventListener("input",function(){var q=i.value.trim().toLowerCase();var rows=b.rows;
-for(var r=0;r<rows.length;r++){rows[r].style.display=(!q||rows[r].textContent.toLowerCase().indexOf(q)>-1)?"":"none";}});})();
-</script>
+<script src="../../assets/js/krn-filter.js" defer></script>
 <script src="../../assets/js/main.js" defer></script>
 </body>
 </html>

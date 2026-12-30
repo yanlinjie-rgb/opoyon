@@ -118,7 +118,14 @@
 <section class="section" style="padding-top:36px">
   <div class="container">
     <div class="article-body" style="max-width:none">
-      <p style="margin:0 0 14px"><input id="krnFilter" type="search" placeholder="Filter by part number, package or value — 12 parts" style="width:100%;max-width:460px;padding:10px 14px;border:1px solid var(--line);border-radius:10px;font:inherit"></p>
+      <div class="kf" id="kf">
+        <div class="kf-top">
+          <input id="krnFilter" class="kf-search" type="search" placeholder="Search part number or value — 12 parts" aria-label="Search parts">
+          <span class="kf-count" id="kfCount"></span>
+          <button type="button" class="kf-clear" id="kfClear" hidden>Clear all</button>
+        </div>
+        <div class="kf-facets" id="kfFacets"></div>
+      </div>
       <div class="table-wrap"><table class="data krn"><thead><tr><th>Part number</th><th>Package</th><th>Vs(max)</th><th>@1KV/μs</th><th>1 GΩ</th><th>@1MHz(pF)</th><th>@8/20μs ±5 times</th><th>Datasheet</th></tr></thead><tbody><tr><td style="font-family:ui-monospace,SFMono-Regular,Menlo,monospace;white-space:nowrap"><a href="../krnsmd4532-075nf.html">KRNSMD4532-075NF</a></td><td>4532（1812）</td><td>75</td><td>600V</td><td>at 25V DC</td><td>≤0.6pF</td><td>2.0KA</td><td>—</td></tr><tr><td style="font-family:ui-monospace,SFMono-Regular,Menlo,monospace;white-space:nowrap"><a href="../krnsmd4532-090nf.html">KRNSMD4532-090NF</a></td><td>4532（1812）</td><td>90</td><td>700V</td><td>at 50V DC</td><td>≤0.6pF</td><td>2.0KA</td><td>—</td></tr><tr><td style="font-family:ui-monospace,SFMono-Regular,Menlo,monospace;white-space:nowrap"><a href="../krnsmd4532-1000nf.html">KRNSMD4532-1000NF</a></td><td>4532（1812）</td><td>—</td><td>1800V</td><td>at 100V DC</td><td>≤0.6pF</td><td>1.0KA</td><td>—</td></tr><tr><td style="font-family:ui-monospace,SFMono-Regular,Menlo,monospace;white-space:nowrap"><a href="../krnsmd4532-150nf.html">KRNSMD4532-150NF</a></td><td>4532（1812）</td><td>150</td><td>700V</td><td>at 50V DC</td><td>≤0.6pF</td><td>2.0KA</td><td>—</td></tr><tr><td style="font-family:ui-monospace,SFMono-Regular,Menlo,monospace;white-space:nowrap"><a href="../krnsmd4532-200nf.html">KRNSMD4532-200NF</a></td><td>4532（1812）</td><td>—</td><td>750V</td><td>at 100V DC</td><td>≤0.6pF</td><td>2.0KA</td><td>—</td></tr><tr><td style="font-family:ui-monospace,SFMono-Regular,Menlo,monospace;white-space:nowrap"><a href="../krnsmd4532-230nf.html">KRNSMD4532-230NF</a></td><td>4532（1812）</td><td>230</td><td>750V</td><td>at 100V DC</td><td>≤0.6pF</td><td>2.0KA</td><td>—</td></tr><tr><td style="font-family:ui-monospace,SFMono-Regular,Menlo,monospace;white-space:nowrap"><a href="../krnsmd4532-300nf.html">KRNSMD4532-300NF</a></td><td>4532（1812）</td><td>300</td><td>900V</td><td>at 100V DC</td><td>≤0.6pF</td><td>2.0KA</td><td>—</td></tr><tr><td style="font-family:ui-monospace,SFMono-Regular,Menlo,monospace;white-space:nowrap"><a href="../krnsmd4532-350nf.html">KRNSMD4532-350NF</a></td><td>4532（1812）</td><td>350</td><td>900V</td><td>at 100V DC</td><td>≤0.6pF</td><td>2.0KA</td><td>—</td></tr><tr><td style="font-family:ui-monospace,SFMono-Regular,Menlo,monospace;white-space:nowrap"><a href="../krnsmd4532-400nf.html">KRNSMD4532-400NF</a></td><td>4532（1812）</td><td>400</td><td>1000V</td><td>at 100V DC</td><td>≤0.6pF</td><td>2.0KA</td><td>—</td></tr><tr><td style="font-family:ui-monospace,SFMono-Regular,Menlo,monospace;white-space:nowrap"><a href="../krnsmd4532-470nf.html">KRNSMD4532-470NF</a></td><td>4532（1812）</td><td>470</td><td>1000V</td><td>at 100V DC</td><td>≤0.6pF</td><td>2.0KA</td><td>—</td></tr><tr><td style="font-family:ui-monospace,SFMono-Regular,Menlo,monospace;white-space:nowrap"><a href="../krnsmd4532-600nf.html">KRNSMD4532-600NF</a></td><td>4532（1812）</td><td>—</td><td>1200V</td><td>at 100V DC</td><td>≤0.6pF</td><td>1.0KA</td><td>—</td></tr><tr><td style="font-family:ui-monospace,SFMono-Regular,Menlo,monospace;white-space:nowrap"><a href="../krnsmd4532-800nf.html">KRNSMD4532-800NF</a></td><td>4532（1812）</td><td>800</td><td>1600V</td><td>at 100V DC</td><td>≤0.6pF</td><td>1.0KA</td><td>—</td></tr></tbody></table></div>
       <h2>More in Gas Discharge Tubes (GDT)</h2><ul style="display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:8px;list-style:none;padding:0;margin:16px 0 0"><li><a href="tss.html" style="display:block;padding:11px 14px;border:1px solid var(--line);border-radius:9px;font-size:14px;color:var(--text)">Thyristor Surge Suppressors (TSS)<span style="display:block;margin-top:3px;font-size:12.5px;color:var(--muted-2)">60 parts</span></a></li></ul>
       <div style="margin-top:46px;padding:26px 28px;border:1px solid var(--line);border-radius:14px;background:var(--mist)">
@@ -196,11 +203,7 @@
 </footer>
 <script src="../../assets/js/track.js" defer></script>
 
-<script>
-(function(){var i=document.getElementById("krnFilter");if(!i)return;var b=document.querySelector("table.data tbody");if(!b)return;
-i.addEventListener("input",function(){var q=i.value.trim().toLowerCase();var rows=b.rows;
-for(var r=0;r<rows.length;r++){rows[r].style.display=(!q||rows[r].textContent.toLowerCase().indexOf(q)>-1)?"":"none";}});})();
-</script>
+<script src="../../assets/js/krn-filter.js" defer></script>
 <script src="../../assets/js/main.js" defer></script>
 </body>
 </html>

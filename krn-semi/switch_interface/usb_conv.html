@@ -118,7 +118,14 @@
 <section class="section" style="padding-top:36px">
   <div class="container">
     <div class="article-body" style="max-width:none">
-      <p style="margin:0 0 14px"><input id="krnFilter" type="search" placeholder="Filter by part number, package or value — 1 parts" style="width:100%;max-width:460px;padding:10px 14px;border:1px solid var(--line);border-radius:10px;font:inherit"></p>
+      <div class="kf" id="kf">
+        <div class="kf-top">
+          <input id="krnFilter" class="kf-search" type="search" placeholder="Search part number or value — 1 parts" aria-label="Search parts">
+          <span class="kf-count" id="kfCount"></span>
+          <button type="button" class="kf-clear" id="kfClear" hidden>Clear all</button>
+        </div>
+        <div class="kf-facets" id="kfFacets"></div>
+      </div>
       <div class="table-wrap"><table class="data krn"><thead><tr><th>Part number</th><th>Package</th><th>Input Voltage (V)</th><th>Output Current (Max)</th><th>Datasheet</th></tr></thead><tbody><tr><td style="font-family:ui-monospace,SFMono-Regular,Menlo,monospace;white-space:nowrap"><a href="../kcr801se16.html">KCR801SE16</a></td><td>ES16</td><td>—</td><td>—</td><td><a href="https://krnsemi.com/assets/pdf/KCR801ES16.pdf" target="_blank" rel="noopener nofollow">PDF</a></td></tr></tbody></table></div>
       <h2>More in Switches &amp; Interface ICs</h2><ul style="display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:8px;list-style:none;padding:0;margin:16px 0 0"><li><a href="analog_switch.html" style="display:block;padding:11px 14px;border:1px solid var(--line);border-radius:9px;font-size:14px;color:var(--text)">Analog Switches<span style="display:block;margin-top:3px;font-size:12.5px;color:var(--muted-2)">63 parts</span></a></li><li><a href="electronic_switch.html" style="display:block;padding:11px 14px;border:1px solid var(--line);border-radius:9px;font-size:14px;color:var(--text)">Electronic Switches<span style="display:block;margin-top:3px;font-size:12.5px;color:var(--muted-2)">15 parts</span></a></li><li><a href="rf_switch.html" style="display:block;padding:11px 14px;border:1px solid var(--line);border-radius:9px;font-size:14px;color:var(--text)">RF Switches<span style="display:block;margin-top:3px;font-size:12.5px;color:var(--muted-2)">10 parts</span></a></li><li><a href="usb_load_switch.html" style="display:block;padding:11px 14px;border:1px solid var(--line);border-radius:9px;font-size:14px;color:var(--text)">USB Power &amp; Load Switches<span style="display:block;margin-top:3px;font-size:12.5px;color:var(--muted-2)">25 parts</span></a></li><li><a href="rs232.html" style="display:block;padding:11px 14px;border:1px solid var(--line);border-radius:9px;font-size:14px;color:var(--text)">RS-232 Transceivers<span style="display:block;margin-top:3px;font-size:12.5px;color:var(--muted-2)">4 parts</span></a></li><li><a href="rs485.html" style="display:block;padding:11px 14px;border:1px solid var(--line);border-radius:9px;font-size:14px;color:var(--text)">RS-485/RS-422 Transceivers<span style="display:block;margin-top:3px;font-size:12.5px;color:var(--muted-2)">14 parts</span></a></li></ul>
       <div style="margin-top:46px;padding:26px 28px;border:1px solid var(--line);border-radius:14px;background:var(--mist)">
@@ -196,11 +203,7 @@
 </footer>
 <script src="../../assets/js/track.js" defer></script>
 
-<script>
-(function(){var i=document.getElementById("krnFilter");if(!i)return;var b=document.querySelector("table.data tbody");if(!b)return;
-i.addEventListener("input",function(){var q=i.value.trim().toLowerCase();var rows=b.rows;
-for(var r=0;r<rows.length;r++){rows[r].style.display=(!q||rows[r].textContent.toLowerCase().indexOf(q)>-1)?"":"none";}});})();
-</script>
+<script src="../../assets/js/krn-filter.js" defer></script>
 <script src="../../assets/js/main.js" defer></script>
 </body>
 </html>

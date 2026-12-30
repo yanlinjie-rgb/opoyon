@@ -118,7 +118,14 @@
 <section class="section" style="padding-top:36px">
   <div class="container">
     <div class="article-body" style="max-width:none">
-      <p style="margin:0 0 14px"><input id="krnFilter" type="search" placeholder="Filter by part number, package or value — 5 parts" style="width:100%;max-width:460px;padding:10px 14px;border:1px solid var(--line);border-radius:10px;font:inherit"></p>
+      <div class="kf" id="kf">
+        <div class="kf-top">
+          <input id="krnFilter" class="kf-search" type="search" placeholder="Search part number or value — 5 parts" aria-label="Search parts">
+          <span class="kf-count" id="kfCount"></span>
+          <button type="button" class="kf-clear" id="kfClear" hidden>Clear all</button>
+        </div>
+        <div class="kf-facets" id="kfFacets"></div>
+      </div>
       <div class="table-wrap"><table class="data krn"><thead><tr><th>Part number</th><th>Package</th><th>Vcc(V)</th><th>Icc(A)</th><th>Ip(A)</th><th>Sens(mV/A)</th><th>TA(℃)</th><th>Datasheet</th></tr></thead><tbody><tr><td style="font-family:ui-monospace,SFMono-Regular,Menlo,monospace;white-space:nowrap"><a href="../acs724llctr-05ab-t.html">ACS724LLCTR-05AB-T</a></td><td>SOP-8</td><td>5V</td><td>11.18mA</td><td>±5A</td><td>400mV/A</td><td>-40℃~150℃</td><td>—</td></tr><tr><td style="font-family:ui-monospace,SFMono-Regular,Menlo,monospace;white-space:nowrap"><a href="../acs724llctr-10ab-t.html">ACS724LLCTR-10AB-T</a></td><td>SOP-8</td><td>5V</td><td>11.18mA</td><td>±5A</td><td>400mV/A</td><td>-40℃~150℃</td><td>—</td></tr><tr><td style="font-family:ui-monospace,SFMono-Regular,Menlo,monospace;white-space:nowrap"><a href="../acs724llctr-20ab-t.html">ACS724LLCTR-20AB-T</a></td><td>SOP-8</td><td>5V</td><td>11.18mA</td><td>±5A</td><td>400mV/A</td><td>-40℃~150℃</td><td>—</td></tr><tr><td style="font-family:ui-monospace,SFMono-Regular,Menlo,monospace;white-space:nowrap"><a href="../acs724llctr-30ab-t.html">ACS724LLCTR-30AB-T</a></td><td>SOP-8</td><td>5V</td><td>11.18mA</td><td>±5A</td><td>400mV/A</td><td>-40℃~150℃</td><td>—</td></tr><tr><td style="font-family:ui-monospace,SFMono-Regular,Menlo,monospace;white-space:nowrap"><a href="../acs724llctr-50ab-t.html">ACS724LLCTR-50AB-T</a></td><td>SOP-8</td><td>5V</td><td>11.18mA</td><td>±5A</td><td>400mV/A</td><td>-40℃~150℃</td><td>—</td></tr></tbody></table></div>
       <h2>More in Sensors</h2><ul style="display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:8px;list-style:none;padding:0;margin:16px 0 0"><li><a href="ambient_light.html" style="display:block;padding:11px 14px;border:1px solid var(--line);border-radius:9px;font-size:14px;color:var(--text)">Ambient Light Sensors<span style="display:block;margin-top:3px;font-size:12.5px;color:var(--muted-2)">5 parts</span></a></li><li><a href="fiber_laser.html" style="display:block;padding:11px 14px;border:1px solid var(--line);border-radius:9px;font-size:14px;color:var(--text)">Fiber Optic / Laser Sensors<span style="display:block;margin-top:3px;font-size:12.5px;color:var(--muted-2)">1 parts</span></a></li><li><a href="hall.html" style="display:block;padding:11px 14px;border:1px solid var(--line);border-radius:9px;font-size:14px;color:var(--text)">Hall Effect Sensors<span style="display:block;margin-top:3px;font-size:12.5px;color:var(--muted-2)">82 parts</span></a></li><li><a href="temperature.html" style="display:block;padding:11px 14px;border:1px solid var(--line);border-radius:9px;font-size:14px;color:var(--text)">Temperature Sensors<span style="display:block;margin-top:3px;font-size:12.5px;color:var(--muted-2)">6 parts</span></a></li></ul>
       <div style="margin-top:46px;padding:26px 28px;border:1px solid var(--line);border-radius:14px;background:var(--mist)">
@@ -196,11 +203,7 @@
 </footer>
 <script src="../../assets/js/track.js" defer></script>
 
-<script>
-(function(){var i=document.getElementById("krnFilter");if(!i)return;var b=document.querySelector("table.data tbody");if(!b)return;
-i.addEventListener("input",function(){var q=i.value.trim().toLowerCase();var rows=b.rows;
-for(var r=0;r<rows.length;r++){rows[r].style.display=(!q||rows[r].textContent.toLowerCase().indexOf(q)>-1)?"":"none";}});})();
-</script>
+<script src="../../assets/js/krn-filter.js" defer></script>
 <script src="../../assets/js/main.js" defer></script>
 </body>
 </html>

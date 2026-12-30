@@ -2764,7 +2764,14 @@ def krn_kind_page(k):
 <section class="section" style="padding-top:36px">
   <div class="container">
     <div class="article-body" style="max-width:none">
-      <p style="margin:0 0 14px"><input id="krnFilter" type="search" placeholder="Filter by part number, package or value — {n} parts" style="width:100%;max-width:460px;padding:10px 14px;border:1px solid var(--line);border-radius:10px;font:inherit"></p>
+      <div class="kf" id="kf">
+        <div class="kf-top">
+          <input id="krnFilter" class="kf-search" type="search" placeholder="Search part number or value — {n} parts" aria-label="Search parts">
+          <span class="kf-count" id="kfCount"></span>
+          <button type="button" class="kf-clear" id="kfClear" hidden>Clear all</button>
+        </div>
+        <div class="kf-facets" id="kfFacets"></div>
+      </div>
       <div class="table-wrap"><table class="data krn"><thead><tr>{head_th}</tr></thead><tbody>{rows}</tbody></table></div>
       {sib_html}
       <div style="margin-top:46px;padding:26px 28px;border:1px solid var(--line);border-radius:14px;background:var(--mist)">
@@ -2782,11 +2789,7 @@ def krn_kind_page(k):
 
 {footer}
 
-<script>
-(function(){{var i=document.getElementById("krnFilter");if(!i)return;var b=document.querySelector("table.data tbody");if(!b)return;
-i.addEventListener("input",function(){{var q=i.value.trim().toLowerCase();var rows=b.rows;
-for(var r=0;r<rows.length;r++){{rows[r].style.display=(!q||rows[r].textContent.toLowerCase().indexOf(q)>-1)?"":"none";}}}});}})();
-</script>
+<script src="{pref}assets/js/krn-filter.js" defer></script>
 <script src="{pref}assets/js/main.js" defer></script>
 </body>
 </html>
